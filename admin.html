@@ -381,6 +381,15 @@
   details#colorsCard summary { cursor:pointer; list-style:none; } details#colorsCard summary::-webkit-details-marker { display:none; }
   details#colorsCard summary h2 { display:inline; font-size:16px; } details#colorsCard summary::after { content:' ▾'; color:var(--mut); }
   @media screen { #printArea { display:none !important; } }
+
+  /* --- ארגון (שלב 4) --- */
+  .chead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .chead h2 { margin:0; }
+  .chip.site { background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:600; }
+  .pbox.narrow { max-width:640px; }
+  .grid.g2 { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+  .pwbox { margin-top:14px; background:var(--soft); border-radius:10px; padding:10px 12px; }
+  .pwbox p { margin:6px 0 0; }
 </style>
 </head>
 <body>
@@ -547,7 +556,7 @@
 
   <!-- מכשירים -->
   <section id="tab-devices" class="tab">
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">טלפונים מאושרים</h2><button class="btn" id="btnDevNew">+ טלפון חדש</button></div>
+    <div class="card"><div class="chead"><h2>טלפונים מאושרים</h2><span style="flex:1"></span><button class="btn" id="btnDevNew">+ טלפון חדש</button></div>
       <div id="tblDevices"></div>
       <details class="tr"><summary>איך זה עובד?</summary><p class="mut">
         <b>טלפון משותף</b> (בלי עובד קבוע): כל עובד בוחר את שמו בתחילת משמרת, ורואה רק את העובדים של הצוות.<br>
@@ -565,10 +574,10 @@
 
   <!-- מנהלים (מנהל-על) -->
   <section id="tab-emps" class="tab">
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">עובדים</h2><button class="btn" id="btnEmpNew">+ עובד חדש</button></div>
+    <div class="card"><div class="chead"><h2>עובדים</h2><span style="flex:1"></span><button class="btn sec" id="btnAbsNew2">+ היעדרות</button><button class="btn" id="btnEmpNew">+ עובד חדש</button></div>
       <p class="mut">העובדים שמופיעים בטלפונים. עובד שעזב: "ערוך" ← לבטל "פעיל" (ההיסטוריה שלו נשמרת). השפה קובעת באיזו שפה הטלפון שלו מוצג.</p>
       <div id="tblEmps"></div></div>
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">היעדרויות וגיבויים</h2><button class="btn" id="btnAbsNew">+ היעדרות</button></div>
+    <div class="card"><div class="chead"><h2>היעדרויות וגיבויים</h2><span style="flex:1"></span><button class="btn" id="btnAbsNew">+ היעדרות</button></div>
       <p class="mut">עובד חולה / בחופשה: לכל נקודה שבאחריותו בוחרים "לא נדרש" (ההחמצות מוצדקות אוטומטית) או עובד מגבה מאותו צוות (הנקודה עדיין נדרשת, וההחמצות נזקפות עליו).
         "עובד אחראי" לנקודה נקבע בטופס הנקודה.</p>
       <div id="tblAbs"></div></div>
@@ -600,32 +609,38 @@
   </section>
 
   <section id="tab-sites" class="tab">
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 style="margin:0">אתרים</h2><button class="btn" id="btnSiteNew">+ אתר חדש</button></div>
-      <p class="mut">הקוד הקצר מופיע על התוויות. השם המלא מופיע במסכי המנהל ובדוח. שינוי קוד מתעדכן אוטומטית בכל הנקודות, הטלפונים, המנהלים והעובדים.
+    <div class="card"><div class="chead"><h2>אתרים</h2><span style="flex:1"></span><button class="btn" id="btnSiteNew">+ אתר חדש</button></div>
+      <p class="mut">הקוד הקצר מופיע על התוויות. השם המלא מופיע במסכי המנהל ובדוח. לאתרים אין צבע – הצבעים במסכים שמורים לצוותים ולמצבים. שינוי קוד מתעדכן אוטומטית בכל הנקודות, הטלפונים, המנהלים והעובדים.
         אתר שכבר לא בשימוש: "ערוך" ← לבטל "פעיל" (ההיסטוריה נשמרת).</p>
       <div id="tblSites"></div></div>
   </section>
 
   <section id="tab-managers" class="tab">
-    <div class="card">
+    <div class="card"><div class="chead"><h2>מנהלים</h2><span style="flex:1"></span><button class="btn" id="btnMgrAdd">+ מנהל חדש</button></div>
+      <p class="mut">מנהל רגיל עורך רק באתרים שלו, ובשאר האתרים רואה בלבד. מנהל-על עורך הכול.</p>
+      <div id="tblMgr"></div></div>
+    <div class="pov" id="mgrDlg" role="dialog" aria-modal="true" aria-labelledby="mgrTitle"><div class="pbox narrow" id="mgrCard">
+      <button class="pdx" id="mgrDlgX" aria-label="סגור">✕</button>
       <h2 id="mgrTitle">מנהל חדש</h2>
-      <div class="grid">
-        <div><label>שם משתמש (באנגלית)</label><input id="m_user" dir="ltr" autocapitalize="off" placeholder="dana.k"></div>
-        <div><label>שם מלא</label><input id="m_name" placeholder="דנה כהן"></div>
-        <div><label>מייל</label><input id="m_email" dir="ltr" placeholder="dana@company.com"></div>
-        <div><label>תפקיד</label><select id="m_role"><option>מנהל</option><option>מנהל-על</option></select></div>
-        <div><label id="m_pwLbl">סיסמה (לפחות 6 תווים)</label><input id="m_pw" type="text" autocomplete="new-password"></div>
+      <div class="grid g2">
+        <div><label for="m_name">שם מלא *</label><input id="m_name" placeholder="דנה כהן"></div>
+        <div><label for="m_user">שם משתמש * (באנגלית)</label><input id="m_user" dir="ltr" autocapitalize="off" placeholder="dana.k"></div>
+        <div><label for="m_role">תפקיד</label><select id="m_role"><option>מנהל</option><option>מנהל-על</option></select></div>
+        <div><label for="m_email">מייל (לדוח השבועי ולתקלות)</label><input id="m_email" dir="ltr" placeholder="dana@company.com"></div>
       </div>
-      <div style="margin-top:12px"><label>אתרים באחריותו (עריכה). בשאר האתרים: צפייה בלבד</label><div class="sitechk" id="m_sites"></div></div>
+      <div style="margin-top:12px" id="m_sitesW"><label>אתרים באחריותו (עריכה). בשאר האתרים: צפייה בלבד</label><div class="sitechk" id="m_sites"></div></div>
       <div style="margin-top:10px" class="sitechk">
         <label><input type="checkbox" class="chk" id="m_weekly">מקבל דוח שבועי</label>
         <label><input type="checkbox" class="chk" id="m_faults">מקבל מייל על תקלות</label>
         <label><input type="checkbox" class="chk" id="m_mine">רק על האתרים שלו</label>
-        <label><input type="checkbox" class="chk" id="m_active" checked>פעיל</label>
+        <label id="m_activeW"><input type="checkbox" class="chk" id="m_active" checked>פעיל (מנהל לא פעיל לא יכול להיכנס)</label>
       </div>
-      <div class="bar" style="margin-top:14px"><button class="btn" id="btnMgrSave">שמור מנהל</button><button class="btn sec" id="btnMgrNew">נקה טופס</button><span class="mut" id="mgrMsg"></span></div>
-    </div>
-    <div class="card"><h2>כל המנהלים</h2><div id="tblMgr"></div></div>
+      <div class="pwbox" id="m_pwW"><label for="m_pw" id="m_pwLbl">סיסמה * (לפחות 6 תווים)</label><input id="m_pw" type="text" autocomplete="new-password" dir="ltr">
+        <p class="mut" id="m_pwNote"></p></div>
+      <div class="bar" style="margin-top:14px"><button class="btn" id="btnMgrSave">שמור</button>
+        <button class="btn sec" id="btnMgrPw">איפוס סיסמה</button>
+        <button class="btn sec" id="btnMgrNew">ביטול</button><span class="mut" id="mgrMsg" role="status"></span></div>
+    </div></div>
   </section>
 
   <!-- יומן שינויים -->
@@ -1019,7 +1034,8 @@ const chip = (txt, hex) => txt ? '<span class="chip" style="background:' + hex +
 const teamChip = (t) => chip(t, teamClr(t));
 const siteName = (code) => { const x = ((data && data.sitesInfo) || []).find(i => i.code === code); return x && x.name ? x.name : ''; };
 const siteLabel = (code) => code + (siteName(code) ? ' · ' + siteName(code) : '');
-const siteChip = (s) => s ? '<span title="' + esc(siteName(s)) + '">' + chip(s, siteClr(s)) + '</span>' : '';
+// אתרים בלי צבע: תגית ניטרלית (הצבע שמור לצוותים ולמצבים)
+const siteChip = (s) => s ? '<span class="chip site" title="' + esc(siteName(s)) + '">' + esc(s) + '</span>' : '';
 /** רשימת אתרים לבחירה: האתרים הפעילים שמותר לערוך + הערך הנוכחי (גם אם מושבת / צפייה בלבד) */
 function fillSiteSelect(id, cur) {
   const list = [...new Set((cur ? [cur] : []).concat(data.editSites || []))].filter(Boolean);
@@ -1313,7 +1329,7 @@ function openPointDlg() {
 }
 async function closePointDlg(force) {
   if (!force && !await guardDirty('point')) return false;
-  $('pointDlg').classList.remove('on'); document.body.classList.remove('noscroll');
+  DIRTY.point = false; $('pointDlg').classList.remove('on'); document.body.classList.remove('noscroll');
   if (curScreen === 'newpoint') { curScreen = 'points'; renderNav(); }
   return true;
 }
@@ -2125,7 +2141,7 @@ function renderSites() {
     emps: cnt(x.code, data.employees, 'אתר') }));
   xt('tblSites', { file: 'אתרים', rows, empty: 'אין אתרים. לחץ "+ אתר חדש".', rc: x => x.active ? '' : 'row-ex',
     cols: [
-      { k: 'code', t: 'קוד (על התווית)', v: x => x.code, nf: true, h: x => chip(x.code, x.color || siteClr(x.code)) },
+      { k: 'code', t: 'קוד (על התווית)', v: x => x.code, nf: true, h: x => siteChip(x.code) },
       { k: 'name', t: 'שם מלא', v: x => x.name, nf: true },
       { k: 'pts', t: 'נקודות פעילות', v: x => x.pts, s: x => x.pts, nf: true },
       { k: 'devs', t: 'טלפונים פעילים', v: x => x.devs, s: x => x.devs, nf: true },
@@ -2138,11 +2154,10 @@ async function editSite(code) {
   const x = code ? (data.sitesInfo || []).find(i => i.code === code) : null;
   const html = '<div class="grid" style="grid-template-columns:1fr 1fr">' +
     '<div><label>קוד קצר * (מופיע על התווית)</label><input id="st_code" value="' + esc(x ? x.code : '') + '" placeholder="DC-C" maxlength="20" dir="ltr" style="text-align:right"></div>' +
-    '<div><label>שם מלא</label><input id="st_name" value="' + esc(x ? x.name : '') + '" placeholder="חוות שרתים חיפה"></div>' +
-    '<div><label>צבע</label><input type="color" id="st_color" value="' + esc(x ? (x.color || siteClr(x.code)) : '#0891B2') + '" style="height:40px;padding:2px"></div></div>' +
+    '<div><label>שם מלא</label><input id="st_name" value="' + esc(x ? x.name : '') + '" placeholder="חוות שרתים חיפה"></div></div>' +
     '<label style="margin-top:12px;display:flex;align-items:center;color:var(--fg)"><input type="checkbox" class="chk" id="st_act"' + (!x || x.active ? ' checked' : '') + '>פעיל (אתר מושבת לא מופיע ברשימות הבחירה)</label>';
   if (!await modal({ title: x ? 'עריכת אתר ' + x.code : 'אתר חדש', html, ok: 'שמור' })) return;
-  const site = { old: x ? x.code : '', code: $('st_code').value.trim(), name: $('st_name').value.trim(), color: $('st_color').value, active: $('st_act').checked };
+  const site = { old: x ? x.code : '', code: $('st_code').value.trim(), name: $('st_name').value.trim(), color: x ? x.color || '' : '', active: $('st_act').checked };
   if (x && site.code !== x.code) {
     const n = (k, a) => a.filter(o => o[k] === x.code).length;
     const html2 = 'לשנות את הקוד <b>' + esc(x.code) + '</b> ל-<b>' + esc(site.code) + '</b>?<br>יתעדכנו אוטומטית: ' +
@@ -2158,6 +2173,7 @@ async function editSite(code) {
   } catch (e) { notify('לא נשמר', esc(e.message)); }
 }
 $('btnSiteNew').onclick = () => editSite('');
+$('btnAbsNew2').onclick = () => $('btnAbsNew').click();
 
 /* ---------- עובדים ---------- */
 function renderEmps() {
@@ -2284,7 +2300,7 @@ async function loadManagers() {
       { k: 'email', t: 'מייל', v: m => m.email, nf: true, h: m => '<span dir="ltr">' + esc(m.email) + '</span>' },
       { k: 'gets', t: 'מקבל', v: m => [m.weekly ? 'דוח' : '', m.faults ? 'תקלות' : ''].filter(Boolean).join(' + ') + (m.mineOnly ? ' (רק שלו)' : '') },
       { k: 'act', t: 'פעיל', v: m => m.active ? 'פעיל' : 'לא פעיל', h: m => m.active ? '✓' : '—' },
-      { k: 'btn', t: '', x: true, h: m => '<button class="btn sec sm" data-mgr="' + esc(m.user) + '">ערוך</button>' }],
+      { k: 'btn', t: '', x: true, h: m => '<button class="btn sec sm" data-mgr="' + esc(m.user) + '">✎ ערוך</button>' }],
     after: () => document.querySelectorAll('#tblMgr [data-mgr]').forEach(b => b.onclick = () => editManager(b.dataset.mgr)) });
 }
 function clearManager() {
@@ -2293,29 +2309,59 @@ function clearManager() {
   $('m_user').disabled = false; $('m_role').value = 'מנהל';
   ['m_weekly', 'm_faults', 'm_mine'].forEach(id => $(id).checked = false); $('m_active').checked = true;
   document.querySelectorAll('.msite').forEach(c => c.checked = false);
-  $('mgrTitle').textContent = 'מנהל חדש'; $('m_pwLbl').textContent = 'סיסמה (לפחות 6 תווים)'; $('mgrMsg').textContent = '';
+  $('mgrTitle').textContent = 'מנהל חדש'; $('m_pwLbl').textContent = 'סיסמה * (לפחות 6 תווים)'; $('mgrMsg').textContent = '';
+  $('m_pwW').classList.remove('hide'); $('m_pwNote').textContent = ''; $('btnMgrPw').classList.add('hide');
+  $('m_activeW').classList.remove('hide'); mgrLook();
+}
+// מנהל-על עורך את כל האתרים – אין צורך לבחור אתרים
+function mgrLook() { $('m_sitesW').classList.toggle('hide', $('m_role').value === 'מנהל-על'); }
+$('m_role').addEventListener('change', mgrLook);
+function openMgrDlg() { $('mgrDlg').classList.add('on'); document.body.classList.add('noscroll'); setTimeout(() => (mgrEditing ? $('m_name') : $('m_name')).focus(), 60); }
+async function closeMgrDlg(force) {
+  if (!force && !await guardDirty('mgr')) return false;
+  DIRTY.mgr = false; $('mgrDlg').classList.remove('on'); document.body.classList.remove('noscroll'); return true;
 }
 async function editManager(user) {
   const m = mgrData.managers.find(x => x.user === user); if (!m) return;
-  if (user !== mgrEditing && !await guardDirty('mgr')) return;
-  mgrEditing = user; DIRTY.mgr = false;
+  clearManager();
+  mgrEditing = user;
   $('m_user').value = m.user; $('m_user').disabled = true; $('m_name').value = m.name; $('m_email').value = m.email; $('m_role').value = m.role;
   $('m_weekly').checked = m.weekly; $('m_faults').checked = m.faults; $('m_mine').checked = m.mineOnly; $('m_active').checked = m.active;
   document.querySelectorAll('.msite').forEach(c => c.checked = m.sites.indexOf(c.value) >= 0);
-  $('m_pw').value = ''; $('m_pwLbl').textContent = 'סיסמה חדשה (ריק = בלי שינוי)';
-  $('mgrTitle').textContent = 'עריכת מנהל ' + m.user; $('mgrMsg').textContent = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('m_pwW').classList.add('hide'); $('btnMgrPw').classList.remove('hide');
+  $('m_activeW').classList.toggle('hide', m.user === String(me().user || '').toLowerCase());   // לא משביתים את עצמנו
+  $('mgrTitle').textContent = 'עריכת מנהל · ' + m.name; mgrLook();
+  openMgrDlg();
 }
-$('btnMgrNew').onclick = async () => { if (await guardDirty('mgr')) clearManager(); };
-document.querySelector('#tab-managers .card').addEventListener('input', () => DIRTY.mgr = true);
-document.querySelector('#tab-managers .card').addEventListener('change', () => DIRTY.mgr = true);
+// איפוס סיסמה: נוצרת סיסמה זמנית, ונשמרת רק בלחיצה על "שמור"
+$('btnMgrPw').onclick = () => {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789'; let pw = '';
+  const r = new Uint32Array(10); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach((_, i) => r[i] = Math.random() * 1e9);
+  r.forEach(n => pw += abc[n % abc.length]);
+  $('m_pwW').classList.remove('hide'); $('m_pw').value = pw; $('m_pwLbl').textContent = 'סיסמה זמנית חדשה';
+  $('m_pwNote').textContent = 'הסיסמה תוחלף רק אחרי "שמור". מסרו אותה למנהל – הוא יכול להחליף אותה ב"החשבון שלי".';
+  DIRTY.mgr = true; $('m_pw').select();
+};
+$('btnMgrAdd').onclick = () => { clearManager(); openMgrDlg(); };
+$('btnMgrNew').onclick = () => closeMgrDlg();
+$('mgrDlgX').onclick = () => closeMgrDlg();
+$('mgrDlg').addEventListener('mousedown', (e) => { if (e.target === $('mgrDlg')) closeMgrDlg(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('mgrDlg').classList.contains('on') && !$('modal').classList.contains('on')) closeMgrDlg(); });
+$('mgrCard').addEventListener('input', () => DIRTY.mgr = true);
+$('mgrCard').addEventListener('change', () => DIRTY.mgr = true);
 $('btnMgrSave').onclick = async () => {
   const m = { user: $('m_user').value.trim(), name: $('m_name').value.trim(), email: $('m_email').value.trim(), role: $('m_role').value,
-    sites: [...document.querySelectorAll('.msite:checked')].map(c => c.value), weekly: $('m_weekly').checked, faults: $('m_faults').checked,
+    sites: $('m_role').value === 'מנהל-על' ? [] : [...document.querySelectorAll('.msite:checked')].map(c => c.value), weekly: $('m_weekly').checked, faults: $('m_faults').checked,
     mineOnly: $('m_mine').checked, active: $('m_active').checked };
+  if (!m.name || !m.user) { $('mgrMsg').textContent = 'חסר שם מלא או שם משתמש'; return; }
+  const pw = $('m_pwW').classList.contains('hide') ? '' : $('m_pw').value;
   $('mgrMsg').textContent = 'שומר…';
-  try { await api('admin.saveManager', { manager: m, password: $('m_pw').value }); clearManager(); $('mgrMsg').textContent = 'נשמר ✓'; loadManagers(); }
-  catch (e) { $('mgrMsg').textContent = e.message; }
+  try {
+    await api('admin.saveManager', { manager: m, password: pw });
+    const was = mgrEditing; DIRTY.mgr = false; await closeMgrDlg(true);
+    toast(was ? (pw ? 'נשמר – הסיסמה הוחלפה' : 'המנהל נשמר') : 'המנהל נוסף');
+    loadManagers();
+  } catch (e) { $('mgrMsg').textContent = e.message; }
 };
 
 /* ---------- יומן שינויים ---------- */
