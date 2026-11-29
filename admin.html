@@ -282,6 +282,105 @@
   details.hist summary { cursor:pointer; color:var(--mut); list-style:none; padding:6px 0; font-size:14px; }
   details.hist summary::-webkit-details-marker { display:none; }
   details.hist[open] summary { margin-bottom:8px; }
+
+  /* --- מסך הנקודות (שלב 3): מפה + רשימה --- */
+  .ptbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .ptbar .btn, .pickbar .btn { display:inline-flex; align-items:center; gap:8px; }
+  .vt { display:flex; gap:6px; }
+  .vt button { display:flex; gap:6px; align-items:center; border:1px solid var(--line); background:var(--card); border-radius:10px; padding:8px 14px; font:inherit; color:var(--fg); cursor:pointer; }
+  .vt button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .pickbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#fff6db; border:2px solid #f0c75e; color:#4a3800; border-radius:14px; padding:10px 14px; margin-bottom:12px; }
+  .pickbar b { font-size:15px; }
+  .pickbar .btn[disabled] { opacity:.45; cursor:not-allowed; }
+  body.t-night .pickbar { background:#2a2410; border-color:#8a6d1c; color:#ffe9a8; }
+  .mapw { display:grid; grid-template-columns:340px minmax(0,1fr); border:1px solid var(--cardBd); box-shadow:var(--cardSh); border-radius:16px; overflow:hidden; background:var(--card); height:min(680px,calc(100vh - 170px)); min-height:480px; margin-bottom:16px; }
+  .mside { display:flex; flex-direction:column; border-inline-end:1px solid var(--line); min-height:0; }
+  .srch { margin:12px; display:flex; align-items:center; gap:8px; border-radius:24px; box-shadow:0 1px 4px rgba(13,24,85,.18); padding:2px 14px; background:var(--inBg); color:var(--mut); }
+  .srch input { border:0; flex:1; padding:9px 0; outline:none; background:transparent; }
+  .fchips { display:flex; gap:6px; padding:0 12px 10px; flex-wrap:wrap; }
+  .fchips:empty { display:none; }
+  .fchips button { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:5px 13px; font:inherit; font-size:13.5px; color:var(--fg); cursor:pointer; }
+  .fchips button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .selall { display:flex; align-items:center; gap:10px; padding:8px 14px; background:var(--soft); border-top:1px solid var(--line); font-size:14px; }
+  .selall label { display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; margin:0; color:var(--fg); font-size:14px; }
+  .selall input { width:18px; height:18px; }
+  .selall button { border:0; background:none; color:var(--link); font:inherit; font-size:13.5px; padding:4px 6px; cursor:pointer; }
+  .res { flex:1; overflow:auto; border-top:1px solid var(--line); }
+  .ri { display:flex; gap:12px; align-items:center; padding:11px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .ri:hover, .ri.on { background:var(--accSoft); }
+  .ri.chk { background:#fff8e3; } body.t-night .ri.chk { background:#2a2410; }
+  .ri input { width:18px; height:18px; flex:none; }
+  .ri .t { flex:1; min-width:0; } .ri .t b { display:block; font-weight:500; }
+  .ri .t small { display:block; color:var(--mut); font-size:13.5px; }
+  .ri .t small.nopos { color:#a1660a; display:flex; align-items:center; gap:4px; } .ri .t small.nopos svg { width:14px; height:14px; }
+  body.t-night .ri .t small.nopos { color:#f5c46a; }
+  .sidef { padding:10px 12px; border-top:1px solid var(--line); }
+  .pinb { width:32px; height:32px; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; flex:none; box-shadow:0 2px 4px rgba(0,0,0,.25); }
+  .pinb span { transform:rotate(45deg); font-weight:700; font-size:12.5px; }
+  .pinb.off { opacity:.45; filter:grayscale(.6); }
+  .mcol { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .mwrap { position:relative; flex:1; min-height:0; overflow:hidden; }
+  .mcanvas { position:absolute; inset:0; background-color:#eef2ea;
+    background-image:linear-gradient(rgba(60,80,60,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(60,80,60,.08) 1px,transparent 1px),
+      linear-gradient(rgba(60,80,60,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(60,80,60,.14) 1px,transparent 1px);
+    background-size:24px 24px,24px 24px,120px 120px,120px 120px; }
+  .mcanvas.moving { cursor:crosshair; box-shadow:inset 0 0 0 3px #f5b400; }
+  body.t-night .mcanvas { background-color:#141c33;
+    background-image:linear-gradient(rgba(160,180,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,180,255,.06) 1px,transparent 1px),
+      linear-gradient(rgba(160,180,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(160,180,255,.12) 1px,transparent 1px); }
+  .wm { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:42px; font-weight:800; color:rgba(40,60,40,.07); white-space:nowrap; pointer-events:none; user-select:none; }
+  body.t-night .wm { color:rgba(200,210,255,.06); }
+  .hint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--card); border-radius:12px; padding:12px 18px; text-align:center; color:var(--mut); box-shadow:0 2px 10px rgba(0,0,0,.08); pointer-events:none; font-size:14px; }
+  .mpin { position:absolute; transform:translate(-50%,-100%); cursor:pointer; transition:transform .15s; z-index:2; touch-action:none; }
+  .mpin.on { transform:translate(-50%,-100%) scale(1.3); z-index:3; }
+  .mpin.sel .pinb { outline:3px solid #fff; box-shadow:0 0 0 6px var(--acc); }
+  .mpin.mv { z-index:4; cursor:grab; } .mpin.mv .pinb { box-shadow:0 0 0 4px #f5b400, 0 4px 10px rgba(0,0,0,.3); }
+  @media (prefers-reduced-motion:reduce) { .mpin { transition:none; } }
+  .sitesw { position:absolute; inset-inline-end:14px; top:14px; display:flex; gap:6px; z-index:6; flex-wrap:wrap; }
+  .sitesw button { border:0; border-radius:999px; padding:7px 15px; background:var(--card); box-shadow:0 1px 4px rgba(0,0,0,.2); font:inherit; font-weight:500; color:var(--fg); cursor:pointer; }
+  .sitesw button.on { background:var(--acc); color:#fff; }
+  .lvlw { position:absolute; inset-inline-end:14px; bottom:20px; display:flex; flex-direction:column; align-items:center; gap:4px; z-index:6; }
+  .lvlw > span { font-size:12.5px; font-weight:700; color:var(--fg); background:var(--card); border-radius:6px; padding:2px 8px; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  .lvl { display:flex; flex-direction:column; background:var(--card); border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,.25); overflow:hidden; }
+  .lvl button { border:0; background:var(--card); min-width:44px; height:40px; font:inherit; font-weight:600; color:var(--fg); border-bottom:1px solid var(--line); cursor:pointer; }
+  .lvl button:last-child { border-bottom:0; }
+  .lvl button.on { background:var(--acc); color:#fff; }
+  .movebar { position:absolute; inset-inline-start:14px; top:14px; display:flex; align-items:center; gap:10px; background:#fff6db; border:2px solid #f0c75e; color:#4a3800; border-radius:12px; padding:8px 12px; z-index:7; max-width:calc(100% - 200px); flex-wrap:wrap; }
+  body.t-night .movebar { background:#2a2410; border-color:#8a6d1c; color:#ffe9a8; }
+  .pcard { position:absolute; inset-inline-start:14px; bottom:18px; width:330px; max-width:calc(100% - 100px); background:var(--card); border-radius:14px; box-shadow:0 4px 18px rgba(13,24,85,.25); padding:14px 16px; z-index:5; }
+  .pcard .row1 { display:flex; gap:10px; align-items:center; margin-bottom:8px; padding-inline-end:26px; }
+  .pcard h4 { margin:0; font-size:17px; color:var(--navy); }
+  .pcard .meta { color:var(--mut); font-size:13px; margin-top:2px; }
+  .pcard svg.i { width:16px; height:16px; vertical-align:-3px; }
+  .pcard .pcx { position:absolute; inset-inline-end:8px; top:8px; border:0; background:none; color:var(--mut); cursor:pointer; padding:4px; border-radius:6px; }
+  .pcard .acts { display:flex; gap:6px; border-top:1px solid var(--line); padding-top:10px; margin-top:10px; }
+  .pcard .acts button { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; border:0; background:none; color:var(--link); font:inherit; font-size:12.5px; cursor:pointer; padding:2px; }
+  .pcard .acts .c { width:38px; height:38px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+  .pcard .acts svg.i { width:18px; height:18px; }
+  .tray { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 14px; border-top:1px solid var(--line); background:var(--soft); max-height:132px; overflow:auto; }
+  .tray b { display:flex; align-items:center; gap:4px; font-size:14px; } .tray b svg { width:16px; height:16px; }
+  .tray button { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:3px 12px 3px 6px; font:inherit; font-size:13.5px; color:var(--fg); cursor:pointer; }
+  .tray button .pinb { width:22px; height:22px; } .tray button .pinb span { font-size:10px; }
+  .tray button.on { border-color:#f0c75e; box-shadow:0 0 0 2px #f5b400; }
+  .empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; background:rgba(244,246,250,.92); z-index:4; padding:30px; }
+  body.t-night .empty { background:rgba(10,15,31,.9); }
+  .empty .eic { width:64px; height:64px; border-radius:50%; background:var(--accSoft); color:var(--accInk); display:flex; align-items:center; justify-content:center; }
+  .empty .eic svg { width:30px; height:30px; }
+  .empty b { font-size:18px; color:var(--navy); } .empty p { margin:0; color:var(--mut); max-width:340px; }
+  .empty.sm { background:rgba(244,246,250,.8); } .empty.sm b { font-size:15px; }
+  .empty.in { position:static; background:none; padding:30px 14px; } .empty.in b { font-size:15px; }
+  tr.row-pick td { background:#fff8e3; } body.t-night tr.row-pick td { background:#2a2410; }
+  @media (max-width:1000px) { .mapw { grid-template-columns:1fr; height:auto; } .mside { max-height:340px; } .mwrap { min-height:440px; } }
+  /* חלון נקודה */
+  .pov { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:flex-start; justify-content:center; z-index:45; padding:3vh 16px; overflow:auto; }
+  .pov.on { display:flex; }
+  .pbox { position:relative; background:var(--card); color:var(--fg); border-radius:16px; padding:20px 22px; width:100%; max-width:900px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+  .pdx { position:absolute; inset-inline-end:12px; top:12px; border:0; background:var(--soft); color:var(--fg); width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
+  #formTitle { padding-inline-end:40px; }
+  body.noscroll { overflow:hidden; }
+  details#colorsCard summary { cursor:pointer; list-style:none; } details#colorsCard summary::-webkit-details-marker { display:none; }
+  details#colorsCard summary h2 { display:inline; font-size:16px; } details#colorsCard summary::after { content:' ▾'; color:var(--mut); }
+  @media screen { #printArea { display:none !important; } }
 </style>
 </head>
 <body>
@@ -369,10 +468,23 @@
 
   <!-- נקודות -->
   <section id="tab-points" class="tab">
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 id="ptsH" style="margin:0">כל הנקודות</h2><div class="bar" style="gap:8px"><button class="btn sec" id="btnRoute">סדר מסלול</button><button class="btn" id="btnNew2">+ נקודה חדשה</button></div></div>
-      <p class="mut">כדי להפסיק נקודה, בטל את הסימון "פעיל" (ההיסטוריה שלה נשמרת). אפשר לערוך גם ישירות בגיליון.</p>
+    <div id="ptTop"></div>
+    <div class="mapw" id="ptMapView">
+      <div class="mside">
+        <div class="srch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="ptQ" placeholder="חיפוש נקודה, מספר או קומה" aria-label="חיפוש נקודה" autocomplete="off"></div>
+        <div class="fchips" id="ptChips" role="group" aria-label="סינון לפי צוות"></div>
+        <div class="selall hide" id="ptSelAll"></div>
+        <div class="res" id="ptList"></div>
+        <div class="sidef mut" id="ptFoot"></div>
+      </div>
+      <div class="mcol" id="ptMap"></div>
+    </div>
+    <div class="card hide" id="ptTableView"><h2 id="ptsH">כל הנקודות</h2>
+      <p class="mut">כדי להפסיק נקודה: "ערוך" ← לבטל את הסימון "פעיל" (ההיסטוריה שלה נשמרת).</p>
       <div id="tblPoints"></div></div>
-    <div class="card" id="pointCard">
+    <div class="pov" id="pointDlg" role="dialog" aria-modal="true" aria-labelledby="formTitle"><div class="pbox">
+    <button class="pdx" id="pointDlgX" aria-label="סגור">✕</button>
+    <div id="pointCard">
       <h2 id="formTitle">נקודה חדשה</h2>
       <p class="mut hide" id="roNote" style="margin-top:-6px"><span class="ro">צפייה בלבד</span> הנקודה שייכת לאתר שלא באחריותך. אפשר לצפות ולקחת השראה.</p>
       <fieldset id="pointFs">
@@ -418,33 +530,19 @@
       </fieldset>
       <div class="bar" style="margin-top:14px">
         <button class="btn" id="btnSave">שמור נקודה</button>
-        <button class="btn sec" id="btnNew">נקה טופס</button>
-        <span class="mut" id="saveMsg"></span>
+        <button class="btn sec" id="btnNew">ביטול</button>
+        <span class="mut" id="saveMsg" role="status"></span>
       </div>
     </div>
-    <div class="card" id="colorsCard"><h2>צבעים לפי צוות ואתר</h2>
-      <p class="mut">הצבעים מופיעים על תוויות הברקוד, בדשבורד, בדוח ובטלפון. אפשר לשנות גם בלשונית "צבעים" בגיליון.</p>
+    </div></div>
+    <details class="card" id="colorsCard"><summary><h2>צבעי התוויות לפי צוות</h2></summary>
+      <p class="mut">הצבע של המסגרת והתגית על תוויות הברקוד. לא משנה את הצבעים במסכים.</p>
       <div class="mut" style="margin:6px 0">צוותים</div><div class="colors" id="clrTeams"></div>
-      <div class="mut" style="margin:12px 0 6px">אתרים</div><div class="colors" id="clrSites"></div>
+      <div class="hide" id="clrSites"></div>
       <div class="bar" style="margin-top:12px"><button class="btn" id="btnColors">שמור צבעים</button><span class="mut" id="clrMsg"></span></div>
-    </div>
+    </details>
   </section>
 
-  <!-- QR -->
-  <section id="tab-qr" class="tab">
-    <div class="card">
-      <h2>הדפסת ברקודים</h2>
-      <div class="bar">
-        <div><label>גודל תווית</label><select id="qrSize" style="width:260px">
-          <option value="small">מדבקה 9×7 ס"מ (6 בדף A4)</option><option value="medium">קטן 7×5.5 ס"מ (8 בדף A4)</option><option value="mini">קטן מאוד 6×4.6 ס"מ (15 בדף A4)</option><option value="large">גדול 17×13 ס"מ (2 בדף A4)</option></select></div>
-        <button class="btn sec" id="btnAll">בחר את כל המוצגים</button>
-        <button class="btn" id="btnPrint">הדפס / שמור כ-PDF</button>
-      </div>
-      <div class="printTip">💡 בחלון ההדפסה: <b>הגדרות נוספות ← בטל "כותרות עליונות ותחתונות"</b> (אחרת תודפס כתובת האתר בתחתית הדף), <b>קנה מידה: 100%</b>, ו<b>גרפיקת רקע: מסומן</b> כדי שהצבעים יודפסו. "שמור כ-PDF" נותן קובץ. לכל נקודה יש גם הורדת PNG.</div>
-      <div id="tblQr"></div>
-    </div>
-    <div class="card"><h2>תצוגה מקדימה</h2><div id="printArea"></div></div>
-  </section>
 
 
   <!-- מכשירים -->
@@ -559,6 +657,7 @@
 </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
 
 <div id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div>
   <input id="mInput" style="margin-top:10px">
@@ -738,7 +837,7 @@ $('scSite').onchange = $('scTeam').onchange = () => {
   scope = { site: $('scSite').value, team: $('scTeam').value }; LS.set('scope:' + me().user, scope); scopeLook();
   const sc = SCREENS[curScreen] || {};
   if (sc.secs.indexOf('dash') >= 0) { renderToday(); renderFaults(); }
-  if (sc.secs.indexOf('points') >= 0) renderPoints(); if (sc.secs.indexOf('qr') >= 0) renderQrList();
+  if (sc.secs.indexOf('points') >= 0) renderPoints();
   if (sc.secs.indexOf('devices') >= 0) renderDevices(); if (sc.secs.indexOf('emps') >= 0) { renderEmps(); renderAbs(); }
   if (sc.secs.indexOf('reports') >= 0 && repData) runReport();
 };
@@ -807,7 +906,7 @@ const SCREENS = {
   points:   { g: 'points',  secs: ['points'], scope: true, t: 'רשימה ותזמון' },
   route:    { g: 'points',  secs: ['points'], scope: true, t: 'סדר מסלול' },
   newpoint: { g: 'points',  secs: ['points'], scope: true, t: 'נקודה חדשה' },
-  qr:       { g: 'points',  secs: ['qr'], scope: true, t: 'הדפסת ברקודים' },
+  qr:       { g: 'points',  secs: ['points'], scope: true, t: 'הדפסת ברקודים' },
   emps:     { g: 'org',     secs: ['emps'], scope: true, t: 'עובדים והיעדרויות' },
   devices:  { g: 'org',     secs: ['devices'], scope: true, t: 'טלפונים' },
   managers: { g: 'org',     secs: ['managers'], super: true, t: 'מנהלים' },
@@ -840,7 +939,6 @@ async function go(scr) {
   const has = (k) => sc.secs.indexOf(k) >= 0;
   if (has('dash')) loadToday();
   if (has('dash')) loadFaults();
-  if (has('qr')) renderQrList();
   if (has('devices')) { if (data) renderDevices(); loadData().then(renderDevices); }
   if (has('emps')) { if (data) renderEmps(); loadAbs(); loadData().then(renderEmps); }
   if (has('sites')) { if (data) renderSites(); loadData().then(renderSites); }
@@ -848,10 +946,9 @@ async function go(scr) {
   if (has('managers')) loadManagers();
   if (has('audit')) loadAudit();
   if (scr === 'route') openRoute();
-  if (scr === 'newpoint') {
-    if (editingId) $('btnNew').click();
-    $('pointCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('f_name').focus(), 300);
-  }
+  if (scr === 'points' && PT.pick) { PT.pick = false; renderPoints(); }
+  if (scr === 'qr') { PT.pick = true; PT.moving = ''; renderPoints(); }
+  if (scr === 'newpoint') newPoint();
 }
 
 /* ---------- ערכת צבע (לכל מנהל, נשמרת בשרת) ---------- */
@@ -945,22 +1042,287 @@ $('btnColors').onclick = async () => {
   catch (e) { $('clrMsg').textContent = e.message; }
 };
 
+/* =====================================================================
+ * מסך הנקודות (שלב 3): מפה (ברירת מחדל) או טבלה, בחירה להדפסה,
+ * מיקום נקודות על מפת הקומה, ונקודה חדשה/עריכה בחלון.
+ * ===================================================================== */
+// צבעי צוות במסכים – נפרדים מצבע התווית (התוויות לא משתנות)
+const TEAM_SCREEN = { 'חשמל': ['#E3A008', '#2b2000'], 'ניקיון': ['#0E8FB5', '#ffffff'] };
+const teamScr = (t) => TEAM_SCREEN[t] ? TEAM_SCREEN[t][0] : teamClr(t);
+const teamScrInk = (t) => TEAM_SCREEN[t] ? TEAM_SCREEN[t][1] : '#ffffff';
+const PT = { view: LS.get('ptView') === 'table' ? 'table' : 'map', site: '', floor: null, sel: '', pick: false,
+  picked: new Set(), q: '', team: '', moving: '', tableShown: [] };
+const PIC = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+  list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+  printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x: '<path d="M18 6L6 18"/><path d="M6 6l12 12"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>'
+};
+const pic = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + PIC[n] + '</svg>';
+const hasPos = (p) => String(p['מפה X'] == null ? '' : p['מפה X']).trim() !== '' && !isNaN(parseFloat(p['מפה X'])) && !isNaN(parseFloat(p['מפה Y']));
+const floorOf = (p) => String(p['קומה'] == null ? '' : p['קומה']).trim();
+const floorName = (f) => f === '' ? 'ללא קומה' : 'קומה ' + f;
+const floorSort = (a, b) => (a === '') - (b === '') || (isNaN(a) || isNaN(b) ? String(b).localeCompare(String(a), 'he') : b - a);
+const pinHtml = (p) => '<span class="pinb' + (isOn(p['פעיל']) ? '' : ' off') + '" style="background:' + teamScr(p['צוות']) + '"><span style="color:' + teamScrInk(p['צוות']) + '">' +
+  esc(pointNum(p) || '•') + '</span></span>';
+const siteInScope = (code) => !scope.site || (scope.site === '*mine' ? (me().sites || []).indexOf(code) >= 0 : scope.site === code);
+const canAdd = () => (data.editSites || []).length > 0;
+
+function ptScoped() { return data.points.filter(p => inScope(p['קוד אתר'], p['צוות'])); }
+function ptSites(all) {
+  const s = [...new Set(all.map(p => p['קוד אתר']).filter(Boolean))];
+  (data.sitesInfo || []).forEach(i => { if (i.active && s.indexOf(i.code) < 0 && siteInScope(i.code) && !scope.team) s.push(i.code); });
+  return s.sort();
+}
+function ptMatch(p) {
+  if (PT.team && p['צוות'] !== PT.team) return false;
+  const q = PT.q.trim().toLowerCase(); if (!q) return true;
+  return [p['שם נקודה'], pointNum(p), p.PointID, floorName(floorOf(p)), p[NAME_COLS.en], p['תיאור'], p['עובד אחראי']]
+    .some(v => String(v || '').toLowerCase().indexOf(q) >= 0);
+}
+const ptSort = (a, b) => String(a['קוד אתר']).localeCompare(String(b['קוד אתר'])) || floorSort(floorOf(a), floorOf(b)) ||
+  (parseInt(pointNum(a)) || 0) - (parseInt(pointNum(b)) || 0);
+
 function renderPoints() {
-  const pts = data.points.filter(p => inScope(p['קוד אתר'], p['צוות']));
-  $('ptsH').textContent = 'כל הנקודות (' + pts.length + (pts.length !== data.points.length ? ' מתוך ' + data.points.length : '') + ')';
-  xt('tblPoints', { file: 'נקודות', rows: pts, empty: 'עדיין אין נקודות באתר/צוות שבחרת. לחץ "+ נקודה חדשה".',
-    cols: [
-      { k: 'num', t: "מס'", v: p => p['מספר'], s: p => parseInt(p['מספר']) || 0, nf: true, h: p => '<b>' + esc(p['מספר']) + '</b> <span class="mut">' + esc(p.PointID) + '</span>' },
-      { k: 'name', t: 'שם', v: p => p['שם נקודה'], nf: true },
-      { k: 'site', t: 'אתר', v: p => p['קוד אתר'], h: p => siteChip(p['קוד אתר']) },
-      { k: 'floor', t: 'קומה', v: p => p['קומה'] },
-      { k: 'team', t: 'צוות', v: p => p['צוות'], h: p => teamChip(p['צוות']) },
-      { k: 'owner', t: 'אחראי', v: p => p['עובד אחראי'] || '' },
-      { k: 'rule', t: 'כלל', v: p => ruleText(p), nf: true },
-      { k: 'days', t: 'ימים', v: p => p['ימים'] || 'כל יום' },
-      { k: 'act', t: 'פעיל', v: p => isOn(p['פעיל']) ? 'פעיל' : 'לא פעיל', h: p => isOn(p['פעיל']) ? '✓' : '—' },
-      { k: 'btn', t: '', x: true, h: p => '<button class="btn sec sm" data-edit="' + esc(p.PointID) + '">' + (p._canEdit ? 'ערוך' : 'צפייה') + '</button>' }],
-    after: () => document.querySelectorAll('#tblPoints [data-edit]').forEach(b => b.onclick = () => editPoint(b.dataset.edit)) });
+  if (!data) return;
+  const all = ptScoped();
+  renderPtTop(all);
+  $('ptMapView').classList.toggle('hide', PT.view !== 'map');
+  $('ptTableView').classList.toggle('hide', PT.view !== 'table');
+  if (PT.view === 'map') renderMap(all); else renderPtTable(all);
+}
+
+function renderPtTop(all) {
+  const n = PT.picked.size;
+  if (PT.pick) {
+    const shown = PT.view === 'table' ? PT.tableShown : all.filter(ptMatch).map(p => p.PointID);
+    $('ptTop').innerHTML = '<div class="pickbar">' + pic('printer') + '<b>בחירה להדפסה</b><span>' +
+      (n ? n + ' נקודות נבחרו' : PT.view === 'map' ? 'סמנו נקודות ברשימה או לחצו על סיכות במפה' : 'סמנו נקודות בטבלה') + '</span><span style="flex:1"></span>' +
+      (PT.view === 'table' && shown.length ? '<button class="btn sec" id="pkAll">בחר את כל ' + shown.length + ' המוצגות</button>' : '') +
+      (n ? '<button class="btn sec" id="pkNone">נקה בחירה</button>' : '') +
+      '<button class="btn" id="pkPrint"' + (n ? '' : ' disabled') + '>' + pic('printer') + ' הדפס ' + (n || '') + ' תוויות</button>' +
+      '<button class="btn sec" id="pkOff">סיום</button></div>';
+    if ($('pkAll')) $('pkAll').onclick = () => { shown.forEach(id => PT.picked.add(id)); renderPoints(); };
+    if ($('pkNone')) $('pkNone').onclick = () => { PT.picked.clear(); renderPoints(); };
+    $('pkPrint').onclick = () => printIds([...PT.picked]);
+    $('pkOff').onclick = () => { PT.pick = false; if (curScreen === 'qr') { curScreen = 'points'; renderNav(); } renderPoints(); };
+    return;
+  }
+  $('ptTop').innerHTML = '<div class="ptbar"><div class="vt" role="group" aria-label="תצוגה">' +
+    '<button data-pv="map" class="' + (PT.view === 'map' ? 'on' : '') + '" aria-pressed="' + (PT.view === 'map') + '">' + pic('map') + ' מפה</button>' +
+    '<button data-pv="table" class="' + (PT.view === 'table' ? 'on' : '') + '" aria-pressed="' + (PT.view === 'table') + '">' + pic('list') + ' טבלה</button></div>' +
+    '<span style="flex:1"></span><button class="btn sec" id="pkOn">' + pic('printer') + ' בחר להדפסה</button>' +
+    (canAdd() ? '<button class="btn" id="ptNew">' + pic('plus') + ' נקודה חדשה</button>' : '') + '</div>';
+  $('ptTop').querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { PT.view = b.dataset.pv; PT.moving = ''; LS.set('ptView', PT.view); renderPoints(); });
+  $('pkOn').onclick = () => { PT.pick = true; PT.moving = ''; renderPoints(); };
+  if ($('ptNew')) $('ptNew').onclick = () => newPoint();
+}
+
+function renderMap(all) {
+  const sites = ptSites(all);
+  if (sites.indexOf(PT.site) < 0) PT.site = sites[0] || '';
+  const sitePts = all.filter(p => p['קוד אתר'] === PT.site);
+  const floors = [...new Set(sitePts.map(floorOf))].sort(floorSort);
+  if (floors.indexOf(PT.floor) < 0) { const nums = floors.filter(f => f !== ''); PT.floor = nums.length ? nums[nums.length - 1] : (floors[0] || ''); }
+  const list = all.filter(ptMatch).sort(ptSort);
+  const here = list.filter(p => p['קוד אתר'] === PT.site && floorOf(p) === PT.floor);
+  const placed = here.filter(hasPos), unplaced = here.filter(p => !hasPos(p));
+  if (PT.moving && !data.points.some(p => p.PointID === PT.moving && p._canEdit)) PT.moving = '';
+  // --- צד: צ'יפים, בחירה, רשימה ---
+  const teams = [...new Set(all.map(p => p['צוות']).filter(Boolean))].sort();
+  if (PT.team && teams.indexOf(PT.team) < 0) PT.team = '';
+  $('ptChips').innerHTML = teams.length > 1 ? [['', 'הכול']].concat(teams.map(t => [t, t])).map(f =>
+    '<button data-ft="' + esc(f[0]) + '" class="' + (PT.team === f[0] ? 'on' : '') + '" aria-pressed="' + (PT.team === f[0]) + '">' + esc(f[1]) + '</button>').join('') : '';
+  $('ptSelAll').classList.toggle('hide', !PT.pick);
+  if (PT.pick) $('ptSelAll').innerHTML = '<label><input type="checkbox" id="pkList"' + (list.length && list.every(p => PT.picked.has(p.PointID)) ? ' checked' : '') + '> בחר את כל ' + list.length + ' המוצגות</label>' +
+    (here.length ? '<button id="pkFloor">כל ה' + esc(floorName(PT.floor)) + ' (' + here.length + ')</button>' : '');
+  $('ptList').innerHTML = list.length ? list.map(p => '<div class="ri' + (p.PointID === PT.sel ? ' on' : '') + (PT.pick && PT.picked.has(p.PointID) ? ' chk' : '') + '" data-pick="' + esc(p.PointID) + '" tabindex="0" role="button">' +
+    (PT.pick ? '<input type="checkbox" data-sel="' + esc(p.PointID) + '"' + (PT.picked.has(p.PointID) ? ' checked' : '') + ' aria-label="בחר את ' + esc(p['שם נקודה']) + ' להדפסה">' : '') + pinHtml(p) +
+    '<span class="t"><b>' + esc(p['שם נקודה']) + (isOn(p['פעיל']) ? '' : ' <span class="ro">לא פעיל</span>') + '</b><small>' + esc(p['קוד אתר']) + ' · ' + esc(floorName(floorOf(p))) + ' · ' + esc(ruleText(p)) + '</small>' +
+    (hasPos(p) ? '' : '<small class="nopos">' + pic('pin') + ' עוד לא על המפה</small>') + '</span></div>').join('')
+    : '<div class="empty in"><b>לא נמצאו נקודות' + (PT.q ? ' עבור "' + esc(PT.q) + '"' : '') + '</b>' +
+      (PT.q || PT.team ? '<button class="btn sec sm" data-clr>נקה חיפוש וסינון</button>' : '') + '</div>';
+  $('ptFoot').textContent = list.length + ' נקודות' + (PT.pick ? ' · ' + PT.picked.size + ' נבחרו להדפסה' : '');
+  // --- המפה ---
+  const P = data.points.find(p => p.PointID === PT.sel);
+  const showCard = P && here.indexOf(P) >= 0;
+  const mv = PT.moving && data.points.find(p => p.PointID === PT.moving);
+  let today = '';
+  if (showCard && lastToday && lastToday.isToday) { const t = lastToday.points.find(x => x.id === P.PointID); if (t && t.required) today = ' · היום: ' + t.on + ' מתוך ' + t.required + ' בוצעו'; }
+  const siteEmpty = !sitePts.length;
+  let h = '<div class="mcanvas' + (mv ? ' moving' : '') + '" id="mCanvas"' + (mv ? ' aria-label="לחץ כדי למקם את ' + esc(mv['שם נקודה']) + '"' : '') + '>' +
+    (siteEmpty ? '' : '<div class="wm" aria-hidden="true">' + esc(PT.site) + ' · ' + esc(floorName(PT.floor)) + '</div>') +
+    placed.map(p => '<div class="mpin' + (p.PointID === PT.sel ? ' on' : '') + (PT.pick && PT.picked.has(p.PointID) ? ' sel' : '') + (p.PointID === PT.moving ? ' mv' : '') +
+      '" data-pin="' + esc(p.PointID) + '" style="left:' + parseFloat(p['מפה X']) + '%;top:' + parseFloat(p['מפה Y']) + '%" title="' + esc(pointNum(p) + ' · ' + p['שם נקודה']) + '" tabindex="0" role="button">' + pinHtml(p) + '</div>').join('') +
+    (!siteEmpty && !placed.length && unplaced.length && !mv ? '<div class="hint">הנקודות של ה' + esc(floorName(PT.floor)) + ' עוד לא מוקמו במפה.<br>לוחצים על נקודה ברצועה למטה, ואז על המקום שלה במפה.</div>' : '') +
+    '</div>' +
+    (sites.length > 1 || siteEmpty ? '<div class="sitesw" role="group" aria-label="אתר">' + sites.map(x => '<button data-ms="' + esc(x) + '" class="' + (PT.site === x ? 'on' : '') + '" aria-pressed="' + (PT.site === x) + '">' + esc(x) + '</button>').join('') + '</div>' : '') +
+    (floors.length > 1 || (floors.length === 1 && floors[0] !== '') ? '<div class="lvlw"><span>קומה</span><div class="lvl" role="group" aria-label="קומה">' + floors.map(f => '<button data-fl="' + esc(f) + '" class="' + (f === PT.floor ? 'on' : '') + '" aria-label="' + esc(floorName(f)) + '" aria-pressed="' + (f === PT.floor) + '">' + esc(f === '' ? '–' : f) + '</button>').join('') + '</div></div>' : '') +
+    (mv ? '<div class="movebar">' + pic('pin') + '<span>לחצו על המפה במקום של <b>' + esc(mv['שם נקודה']) + '</b>' + (hasPos(mv) ? ' (או גררו את הסיכה)' : '') + '</span>' +
+      (hasPos(mv) ? '<button class="btn sec sm" id="mvClear">הורד מהמפה</button>' : '') + '<button class="btn sec sm" id="mvCancel">ביטול</button></div>' : '') +
+    (siteEmpty ? '<div class="empty"><div class="eic">' + pic('pin') + '</div><b>עוד אין נקודות' + (PT.site ? ' באתר ' + esc(PT.site) : '') + '</b>' +
+      (canAdd() ? '<p>מוסיפים נקודה ראשונה, ואז לוחצים על המקום שלה במפה.</p><button class="btn" data-new>' + pic('plus') + ' הוסף נקודה ראשונה</button>' : '<p>אין לך הרשאה להוסיף נקודות באתר הזה.</p>') + '</div>'
+      : !here.length && list.length ? '<div class="empty sm"><b>אין נקודות שמתאימות לסינון ב' + esc(floorName(PT.floor)) + '</b><button class="btn sec" data-clr>נקה חיפוש וסינון</button></div>' : '') +
+    (showCard && !mv ? pinCard(P, today) : '');
+  const tray = unplaced.length && !siteEmpty ? '<div class="tray"><b>' + pic('pin') + ' לא על המפה (' + unplaced.length + '):</b>' +
+    unplaced.map(p => '<button data-tray="' + esc(p.PointID) + '" class="' + (p.PointID === PT.moving ? 'on' : '') + '">' + pinHtml(p) + esc(p['שם נקודה']) + '</button>').join('') +
+    (unplaced.some(p => p._canEdit) ? '<span class="mut">לחצו על נקודה ואז על המקום שלה במפה</span>' : '') + '</div>' : '';
+  $('ptMap').innerHTML = '<div class="mwrap">' + h + '</div>' + tray;
+  wireMap();
+}
+
+function pinCard(P, today) {
+  const sel = PT.picked.has(P.PointID);
+  return '<div class="pcard" role="dialog" aria-label="' + esc(P['שם נקודה']) + '"><button class="pcx" data-pcx aria-label="סגור">' + pic('x') + '</button>' +
+    '<div class="row1">' + pinHtml(P) + '<div><h4>' + esc(pointNum(P)) + ' · ' + esc(P['שם נקודה']) + '</h4>' +
+    '<div class="meta">' + esc(P['קוד אתר']) + ' · ' + esc(floorName(floorOf(P))) + ' · ' + esc(P['צוות'] || '—') + (isOn(P['פעיל']) ? '' : ' · לא פעיל') + '</div></div></div>' +
+    '<div>' + pic('clock') + ' ' + esc(ruleText(P)) + '</div><div class="mut" style="margin-top:4px">אחראי: ' + esc(P['עובד אחראי'] || '—') + esc(today) + '</div>' +
+    '<div class="acts"><button data-act="edit" data-id="' + esc(P.PointID) + '"><span class="c">' + pic('edit') + '</span>' + (P._canEdit ? 'עריכה' : 'צפייה') + '</button>' +
+    '<button data-act="label" data-id="' + esc(P.PointID) + '"><span class="c">' + pic('tag') + '</span>תווית</button>' +
+    '<button data-act="pick" data-id="' + esc(P.PointID) + '" aria-pressed="' + sel + '"><span class="c">' + pic(sel ? 'check' : 'plus') + '</span>' + (sel ? 'נבחרה להדפסה' : 'הוסף להדפסה') + '</button>' +
+    (P._canEdit ? '<button data-act="move" data-id="' + esc(P.PointID) + '"><span class="c">' + pic('pin') + '</span>' + (hasPos(P) ? 'הזז' : 'שים במפה') + '</button>' : '') + '</div></div>';
+}
+
+function wireMap() {
+  const root = $('ptMapView');
+  root.querySelectorAll('[data-ft]').forEach(b => b.onclick = () => { PT.team = b.dataset.ft; renderPoints(); });
+  root.querySelectorAll('[data-clr]').forEach(b => b.onclick = () => { PT.q = ''; PT.team = ''; $('ptQ').value = ''; renderPoints(); });
+  root.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newPoint());
+  root.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { PT.site = b.dataset.ms; PT.floor = null; PT.sel = ''; PT.moving = ''; renderPoints(); });
+  root.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { PT.floor = b.dataset.fl; PT.sel = ''; PT.moving = ''; renderPoints(); });
+  const pickPoint = (id) => {
+    const p = data.points.find(x => x.PointID === id); if (!p) return;
+    if (PT.pick) PT.picked.has(id) ? PT.picked.delete(id) : PT.picked.add(id);
+    PT.sel = id; PT.site = p['קוד אתר']; PT.floor = floorOf(p); renderPoints();
+  };
+  root.querySelectorAll('.ri[data-pick]').forEach(r => {
+    r.onclick = (e) => { if (e.target.matches('input')) return; pickPoint(r.dataset.pick); };
+    r.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickPoint(r.dataset.pick); } };
+  });
+  root.querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? PT.picked.add(c.dataset.sel) : PT.picked.delete(c.dataset.sel); renderPoints(); });
+  if ($('pkList')) $('pkList').onchange = () => { const ids = [...root.querySelectorAll('.ri[data-pick]')].map(x => x.dataset.pick);
+    ids.forEach(id => $('pkList').checked ? PT.picked.add(id) : PT.picked.delete(id)); renderPoints(); };
+  if ($('pkFloor')) $('pkFloor').onclick = () => { data.points.filter(p => p['קוד אתר'] === PT.site && floorOf(p) === PT.floor && inScope(p['קוד אתר'], p['צוות']) && ptMatch(p))
+    .forEach(p => PT.picked.add(p.PointID)); toast('נבחרו כל הנקודות ב' + floorName(PT.floor)); renderPoints(); };
+  root.querySelectorAll('[data-tray]').forEach(b => b.onclick = () => {
+    const p = data.points.find(x => x.PointID === b.dataset.tray);
+    PT.sel = p.PointID;
+    if (p._canEdit && !PT.pick) PT.moving = PT.moving === p.PointID ? '' : p.PointID;
+    else if (PT.pick) PT.picked.has(p.PointID) ? PT.picked.delete(p.PointID) : PT.picked.add(p.PointID);
+    renderPoints();
+  });
+  root.querySelectorAll('[data-pcx]').forEach(b => b.onclick = () => { PT.sel = ''; renderPoints(); });
+  root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, a = b.dataset.act;
+    if (a === 'edit') return editPoint(id);
+    if (a === 'label') return printIds([id]);
+    if (a === 'pick') { PT.picked.has(id) ? PT.picked.delete(id) : PT.picked.add(id); PT.pick = true; return renderPoints(); }
+    if (a === 'move') { PT.moving = id; renderPoints(); }
+  });
+  if ($('mvCancel')) $('mvCancel').onclick = () => { PT.moving = ''; renderPoints(); };
+  if ($('mvClear')) $('mvClear').onclick = () => savePos(PT.moving, null, null);
+  const cv = $('mCanvas');
+  const posOf = (e) => { const r = cv.getBoundingClientRect();
+    return [Math.min(98, Math.max(2, (e.clientX - r.left) / r.width * 100)), Math.min(98, Math.max(4, (e.clientY - r.top) / r.height * 100))]; };
+  root.querySelectorAll('.mpin[data-pin]').forEach(pn => {
+    const id = pn.dataset.pin;
+    pn.onclick = (e) => { e.stopPropagation(); if (pn.dataset.dragged) return; if (PT.moving && PT.moving !== id) return; if (!PT.moving) pickPoint(id); };
+    pn.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickPoint(id); } };
+    if (id !== PT.moving) return;
+    // גרירה של הסיכה שבמצב הזזה
+    pn.onpointerdown = (e) => {
+      e.preventDefault(); pn.setPointerCapture(e.pointerId); let moved = false;
+      // הסיכה זזה יחד עם העכבר בלי לקפוץ: שומרים את המרחק בין העכבר לחוד הסיכה
+      const r = cv.getBoundingClientRect();
+      const dx = parseFloat(pn.style.left) / 100 * r.width + r.left - e.clientX, dy = parseFloat(pn.style.top) / 100 * r.height + r.top - e.clientY;
+      const at = (ev) => posOf({ clientX: ev.clientX + dx, clientY: ev.clientY + dy });
+      pn.onpointermove = (ev) => { moved = true; const [x, y] = at(ev); pn.style.left = x + '%'; pn.style.top = y + '%'; };
+      pn.onpointerup = (ev) => { pn.onpointermove = pn.onpointerup = null; if (moved) { pn.dataset.dragged = '1'; const [x, y] = at(ev); savePos(id, x, y); } };
+    };
+  });
+  cv.onclick = (e) => {
+    if (!PT.moving) { if (e.target === cv && PT.sel) { PT.sel = ''; renderPoints(); } return; }
+    const [x, y] = posOf(e); savePos(PT.moving, x, y);
+  };
+}
+
+async function savePos(id, x, y) {
+  const p = data.points.find(q => q.PointID === id); if (!p) return;
+  const old = [p['מפה X'], p['מפה Y']], clear = x === null;
+  const r1 = (v) => String(Math.round(v * 10) / 10);
+  p['מפה X'] = clear ? '' : r1(x); p['מפה Y'] = clear ? '' : r1(y);
+  PT.moving = ''; PT.sel = id; renderPoints();
+  try {
+    const r = await api('admin.movePoint', { id, x: clear ? null : Math.round(x * 10) / 10, y: clear ? null : Math.round(y * 10) / 10 });
+    p['מפה X'] = String(r.x); p['מפה Y'] = String(r.y);
+    toast(clear ? 'הנקודה הורדה מהמפה' : 'המיקום נשמר');
+  } catch (e) { p['מפה X'] = old[0]; p['מפה Y'] = old[1]; renderPoints(); notify('המיקום לא נשמר', esc(e.message)); }
+}
+
+function renderPtTable(all) {
+  $('ptsH').textContent = 'כל הנקודות (' + all.length + (all.length !== data.points.length ? ' מתוך ' + data.points.length : '') + ')';
+  const cols = [];
+  if (PT.pick) cols.push({ k: 'pk', t: '', x: true, h: p => '<input type="checkbox" class="chk ptsel" value="' + esc(p.PointID) + '"' + (PT.picked.has(p.PointID) ? ' checked' : '') + ' aria-label="בחר את ' + esc(p['שם נקודה']) + '">' });
+  cols.push(
+    { k: 'num', t: "מס'", v: p => p['מספר'], s: p => parseInt(p['מספר']) || 0, nf: true, h: p => '<b>' + esc(p['מספר']) + '</b> <span class="mut">' + esc(p.PointID) + '</span>' },
+    { k: 'name', t: 'שם', v: p => p['שם נקודה'], nf: true },
+    { k: 'site', t: 'אתר', v: p => p['קוד אתר'], h: p => siteChip(p['קוד אתר']) },
+    { k: 'floor', t: 'קומה', v: p => p['קומה'] },
+    { k: 'team', t: 'צוות', v: p => p['צוות'], h: p => teamChip(p['צוות']) },
+    { k: 'owner', t: 'אחראי', v: p => p['עובד אחראי'] || '' },
+    { k: 'rule', t: 'כלל', v: p => ruleText(p), nf: true },
+    { k: 'days', t: 'ימים', v: p => p['ימים'] || 'כל יום' },
+    { k: 'map', t: 'במפה', v: p => hasPos(p) ? 'כן' : 'לא', h: p => hasPos(p) ? '✓' : '<span class="mut">—</span>' },
+    { k: 'act', t: 'פעיל', v: p => isOn(p['פעיל']) ? 'פעיל' : 'לא פעיל', h: p => isOn(p['פעיל']) ? '✓' : '—' },
+    { k: 'btn', t: '', x: true, h: p => '<span style="white-space:nowrap"><button class="btn sec sm" data-edit="' + esc(p.PointID) + '">' + (p._canEdit ? 'ערוך' : 'צפייה') + '</button> ' +
+      '<button class="btn sec sm" data-lbl="' + esc(p.PointID) + '">תווית</button></span>' });
+  xt('tblPoints', { file: 'נקודות', rows: all, cols, rc: p => PT.pick && PT.picked.has(p.PointID) ? 'row-pick' : '',
+    empty: canAdd() ? 'עדיין אין נקודות באתר/צוות שבחרת. לחצו "נקודה חדשה".' : 'אין נקודות באתר/צוות שבחרת.',
+    after: (rows) => {
+      const was = PT.tableShown.join(); PT.tableShown = rows.map(p => p.PointID);
+      document.querySelectorAll('#tblPoints [data-edit]').forEach(b => b.onclick = () => editPoint(b.dataset.edit));
+      document.querySelectorAll('#tblPoints [data-lbl]').forEach(b => b.onclick = () => printIds([b.dataset.lbl]));
+      document.querySelectorAll('#tblPoints .ptsel').forEach(c => c.onchange = () => { c.checked ? PT.picked.add(c.value) : PT.picked.delete(c.value); renderPtTop(ptScoped()); c.closest('tr').classList.toggle('row-pick', c.checked); });
+      if (PT.pick && was !== PT.tableShown.join()) renderPtTop(ptScoped());
+    } });
+}
+
+/* ---------- הדפסה: תמיד 7×5.5 ס"מ, 8 בדף ---------- */
+function printIds(ids) {
+  ids = ids.filter(id => data.points.some(p => p.PointID === id));
+  if (!ids.length) return notify('הדפסה', 'לא נבחרו נקודות');
+  qrShown = ids; qrSel = new Set(ids); renderLabels();
+  const pages = Math.ceil(ids.length / 8);
+  modal({ title: 'הדפסת ' + (ids.length === 1 ? 'תווית אחת' : ids.length + ' תוויות'), ok: 'הדפס',
+    html: 'גודל 7×5.5 ס"מ, 8 תוויות בדף A4 (' + pages + (pages === 1 ? ' דף' : ' דפים') + ').' +
+      '<div class="printTip">💡 בחלון ההדפסה: <b>הגדרות נוספות ← לבטל "כותרות עליונות ותחתונות"</b>, <b>קנה מידה: 100%</b>, ו<b>גרפיקת רקע: מסומן</b> כדי שהצבעים יודפסו. "שמור כ-PDF" נותן קובץ.</div>' }).then(ok => { if (ok) setTimeout(() => window.print(), 50); });
+}
+
+/* ---------- נקודה חדשה / עריכה – בחלון ---------- */
+function openPointDlg() {
+  $('pointDlg').classList.add('on'); document.body.classList.add('noscroll');
+  $('pointDlg').querySelector('.pbox').scrollTop = 0;
+  setTimeout(() => { if (!$('pointFs').disabled) $('f_name').focus(); else $('btnNew').focus(); }, 60);
+}
+async function closePointDlg(force) {
+  if (!force && !await guardDirty('point')) return false;
+  $('pointDlg').classList.remove('on'); document.body.classList.remove('noscroll');
+  if (curScreen === 'newpoint') { curScreen = 'points'; renderNav(); }
+  return true;
+}
+async function newPoint() {
+  if ($('pointDlg').classList.contains('on') && !await guardDirty('point')) return;
+  clearForm();
+  if (PT.site && (data.editSites || []).indexOf(PT.site) >= 0) { fillSiteSelect('f_site', PT.site); if (PT.floor) $('f_floor').value = PT.floor; }
+  if (PT.team) $('f_team').value = PT.team;
+  openPointDlg();
 }
 
 /* ---------- טופס נקודה: תזמון בקוביות ---------- */
@@ -1110,9 +1472,15 @@ function clearForm() {
   $('saveMsg').textContent = '';
   renderSched();
 }
-const toForm = () => $('pointCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-$('btnNew').onclick = async () => { if (await guardDirty('point')) clearForm(); };
-$('btnNew2').onclick = async () => { if (!await guardDirty('point')) return; clearForm(); toForm(); };
+$('btnNew').onclick = () => closePointDlg();
+$('pointDlgX').onclick = () => closePointDlg();
+$('pointDlg').addEventListener('mousedown', (e) => { if (e.target === $('pointDlg')) closePointDlg(); });
+$('ptQ').oninput = () => { PT.q = $('ptQ').value; renderPoints(); };
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('modal').classList.contains('on')) return;
+  if ($('pointDlg').classList.contains('on')) return closePointDlg();
+  if (PT.moving) { PT.moving = ''; renderPoints(); }
+});
 $('pointCard').addEventListener('input', () => { if (!$('pointFs').disabled) DIRTY.point = true; });
 $('pointCard').addEventListener('change', () => { if (!$('pointFs').disabled) DIRTY.point = true; });
 
@@ -1144,7 +1512,7 @@ async function editPoint(id) {
   $('formTitle').textContent = (p._canEdit ? 'עריכת נקודה ' : 'צפייה בנקודה ') + (p['מספר'] || '') + ' · ' + p['שם נקודה'];
   setReadOnly(!p._canEdit);
   renderSched();
-  toForm();
+  openPointDlg();
 }
 
 $('btnSave').onclick = async () => {
@@ -1185,8 +1553,11 @@ $('btnSave').onclick = async () => {
       const cur = routeOf(pt['קוד אתר'], pt['צוות']);
       await api('admin.saveRoute', { route: { site: pt['קוד אתר'], team: pt['צוות'], mode: cur ? cur.mode : 'מסלול', order }, withData: true });
     }
-    clearForm();
-    $('saveMsg').textContent = 'נשמר ✓ (' + r.id + ')';
+    const wasNew = !pt['PointID'];
+    clearForm(); closePointDlg(true);
+    toast((wasNew ? 'הנקודה נוספה' : 'הנקודה נשמרה') + ' (' + r.id + ')' + (wasNew && PT.view === 'map' ? ' – לחצו על המקום שלה במפה' : ''));
+    const np = data.points.find(x => x.PointID === r.id);
+    if (wasNew && np) { PT.sel = r.id; PT.site = np['קוד אתר']; PT.floor = floorOf(np); if (PT.view === 'map' && np._canEdit && !PT.pick) PT.moving = r.id; renderPoints(); }
   } catch (e) { $('saveMsg').textContent = e.message; }
 };
 
@@ -1250,7 +1621,6 @@ async function openRoute() {
     notify('נשמר ✓', 'הסדר של ' + esc(team) + ' ב-' + esc(site) + ' עודכן. הטלפונים יקבלו אותו תוך דקה.');
   } catch (e) { notify('שגיאה', esc(e.message)); }
 }
-$('btnRoute').onclick = () => openRoute();
 
 /* ---------- דשבורד ---------- */
 let dashTimer = null;
@@ -2001,33 +2371,13 @@ function qrSvg(id) {
 const pointNum = (p) => p['מספר'] || String(p.PointID).replace(/\D/g, '').replace(/^0+/, '');
 let qrSel = null;            // הנקודות שנבחרו להדפסה (ברירת מחדל: כל המוצגות)
 let qrShown = [];            // מה שמוצג אחרי הסינון
-function renderQrList() {
-  const pts = data.points.filter(p => isOn(p['פעיל']) && inScope(p['קוד אתר'], p['צוות']));
-  if (!qrSel) qrSel = new Set(pts.map(p => p.PointID));
-  xt('tblQr', { file: 'ברקודים', rows: pts, empty: 'אין נקודות פעילות באתר/צוות שבחרת',
-    cols: [
-      { k: 'sel', t: '', x: true, h: p => '<input type="checkbox" class="chk qrsel" value="' + esc(p.PointID) + '"' + (qrSel.has(p.PointID) ? ' checked' : '') + '>' },
-      { k: 'num', t: "מס'", v: p => pointNum(p), s: p => parseInt(pointNum(p)) || 0, nf: true, h: p => '<b>' + esc(pointNum(p)) + '</b>' },
-      { k: 'name', t: 'שם', v: p => p['שם נקודה'], nf: true },
-      { k: 'site', t: 'אתר', v: p => p['קוד אתר'] },
-      { k: 'floor', t: 'קומה', v: p => p['קומה'] },
-      { k: 'team', t: 'צוות', v: p => p['צוות'], h: p => teamChip(p['צוות']) },
-      { k: 'png', t: '', x: true, h: p => '<button class="btn sec sm" data-png="' + esc(p.PointID) + '">הורד PNG</button>' }],
-    after: (rows) => {
-      qrShown = rows.map(p => p.PointID);
-      document.querySelectorAll('#tblQr .qrsel').forEach(c => c.onchange = () => { c.checked ? qrSel.add(c.value) : qrSel.delete(c.value); renderLabels(); });
-      document.querySelectorAll('#tblQr [data-png]').forEach(b => b.onclick = () => downloadPng(b.dataset.png));
-      $('btnAll').textContent = qrShown.length && qrShown.every(id => qrSel.has(id)) ? 'בטל את הבחירה' : 'בחר את כל המוצגים (' + qrShown.length + ')';
-      renderLabels();
-    } });
-}
 /* צבעי התווית נגזרים מצבע הצוות: מסגרת פסטל, רקע בהיר מאוד, טקסט כהה */
 const hexRgb = (h) => [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16) || 0);
 const mixHex = (h, to, t) => { const a = hexRgb(h), b = hexRgb(to); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const lblColors = (team) => { const c = teamClr(team); return { tc: c, tp: mixHex(c, '#ffffff', .5), tb: mixHex(c, '#ffffff', .9), td: mixHex(c, '#000000', .55) }; };
 const LOGO = 'logo.png';
 function renderLabels() {
-  const size = $('qrSize').value;
+  const size = 'medium';   // גודל יחיד: 7×5.5 ס"מ, 8 בדף A4
   const ids = qrShown.filter(id => qrSel.has(id));
   $('printArea').innerHTML = ids.map(id => {
     const p = data.points.find(x => x.PointID === id);
@@ -2053,10 +2403,6 @@ function renderLabels() {
     while (el.scrollWidth > el.clientWidth + 1 && guard-- > 0) { f *= 0.93; el.style.fontSize = f + 'px'; }
   });
 }
-$('qrSize').onchange = renderLabels;
-$('btnAll').onclick = () => { const all = qrShown.every(id => qrSel.has(id));
-  qrShown.forEach(id => all ? qrSel.delete(id) : qrSel.add(id)); xtBody('tblQr'); };
-$('btnPrint').onclick = () => { if (!qrShown.some(id => qrSel.has(id))) return notify('הדפסה', 'לא נבחרו נקודות'); window.print(); };
 
 /** PNG באיכות הדפסה: 9×7 ס"מ ב-300dpi (1063×827) – אותו עיצוב כמו התווית */
 let logoImg = null;
