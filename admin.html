@@ -256,6 +256,32 @@
   .login input { padding:12px 14px; font-size:16px; }
   .login .btn { width:100%; margin-top:20px; padding:12px; font-size:16px; }
   @media (max-width:800px) { .login { grid-template-columns:1fr; } .login .art { padding:36px 24px; } .login .art h1 { font-size:34px; } }
+
+  /* --- מסך הבית (שלב 2) --- */
+  .dbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .dbar input[type=date] { width:170px; }
+  .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+  .stat { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--cardBd); box-shadow:var(--cardSh);
+    border-radius:16px; padding:16px 20px; font:inherit; color:inherit; text-align:start; cursor:pointer; }
+  .stat:hover { box-shadow:0 0 0 2px var(--accSoft), var(--cardSh); }
+  .stat i { width:12px; height:46px; border-radius:6px; flex:none; }
+  .stat b { font-size:40px; line-height:1; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--mut); font-size:14px; line-height:1.3; }
+  @media (max-width:760px) { .stats { grid-template-columns:1fr; } }
+  .fhead { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .fhead h2 { margin:0; }
+  .fault { display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); border-inline-start:1px solid var(--line);
+    border-radius:12px; padding:12px 14px; margin-bottom:10px; background:var(--card); }
+  .fault .fic { width:38px; height:38px; border-radius:10px; background:#fdeee9; color:#c4543f; display:flex; align-items:center; justify-content:center; flex:none; }
+  .fault .fbody { flex:1; min-width:0; }
+  .fault .tr { font-size:15px; margin:6px 0 2px; }
+  .fault .fact { flex:none; }
+  body.t-night .fault { background:var(--card); border-color:var(--line); }
+  body.t-night .fault .fic { background:rgba(232,128,110,.18); color:#ff9b88; }
+  details.hist { margin-top:6px; }
+  details.hist summary { cursor:pointer; color:var(--mut); list-style:none; padding:6px 0; font-size:14px; }
+  details.hist summary::-webkit-details-marker { display:none; }
+  details.hist[open] summary { margin-bottom:8px; }
 </style>
 </head>
 <body>
@@ -306,14 +332,14 @@
 
   <!-- דשבורד -->
   <section id="tab-dash" class="tab on">
-    <div class="bar">
-      <button class="btn sec sm" id="dPrev" title="יום קודם">→</button>
-      <input type="date" id="dashDate" style="width:170px">
-      <button class="btn sec sm" id="dNext" title="יום הבא">←</button>
+    <div class="dbar">
+      <button class="btn sec sm" id="dPrev" title="יום קודם" aria-label="יום קודם">→</button>
+      <input type="date" id="dashDate" aria-label="תאריך">
+      <button class="btn sec sm" id="dNext" title="יום הבא" aria-label="יום הבא">←</button>
       <button class="btn sec sm" id="dToday">היום</button>
-      <div class="mut" id="dashTime"></div><div style="flex:1"></div>
-      <button class="btn sec sm" id="btnRefresh">רענן</button>
-      <button class="btn sec sm" id="btnReport">שלח לי דוח שבועי (בדיקה)</button></div>
+      <span class="mut" id="dashTime"></span><span style="flex:1"></span>
+      <button class="btn sec sm" id="btnRefresh">רענן</button></div>
+    <div class="stats" id="stats"></div>
     <div class="kpis hide" id="kpis"></div>
     <div class="card" id="pieCard"><h2 style="margin-bottom:4px">תמונת מצב</h2>
       <p class="mut" style="margin-top:0">סיורים שחלון הזמן שלהם כבר נסגר. לחיצה על חלק אדום פותחת את הפירוט.</p>
@@ -333,6 +359,11 @@
         <button class="btn" id="btnBulk">סמן את ההחמצות כמוצדקות</button>
         <button class="btn sec sm" id="btnBulkClear">בטל בחירה</button>
       </div></div>
+    <div class="card" id="faultsCard">
+      <div class="fhead"><h2 id="faultsH">תקלות פתוחות</h2><span class="mut">תקלה חדשה נשלחת גם במייל למנהל האתר</span></div>
+      <div id="faultsOpen"></div>
+      <details class="hist" id="faultsHist"><summary>תקלות שנסגרו לאחרונה ▾</summary><div id="tblFaultsClosed"></div></details>
+    </div>
     <div class="card"><h2 id="scansH">סריקות אחרונות היום</h2><div id="tblScans"></div></div>
   </section>
 
@@ -415,13 +446,6 @@
     <div class="card"><h2>תצוגה מקדימה</h2><div id="printArea"></div></div>
   </section>
 
-  <!-- תקלות -->
-  <section id="tab-faults" class="tab">
-    <div class="card"><h2>תקלות פתוחות</h2>
-      <p class="mut">כל תקלה נשלחת מיד במייל למנהלים של האתר שבו היא קרתה (מי שסימן "מקבל מייל על תקלות"). אם לאתר אין מנהל כזה, המייל הולך לכתובת שבשורה "נמעני תקלות" בגיליון ההגדרות. תיאור בשפה זרה מתורגם אוטומטית לעברית.</p>
-      <div id="faultsOpen"></div></div>
-    <div class="card"><h2>טופלו</h2><div id="tblFaultsClosed"></div></div>
-  </section>
 
   <!-- מכשירים -->
   <section id="tab-devices" class="tab">
@@ -524,6 +548,7 @@
         <div><label>מתאריך</label><input type="date" id="exFrom"></div>
         <div><label>עד תאריך</label><input type="date" id="exTo"></div>
         <button class="btn" id="btnExport">⬇ הורד Excel</button>
+        <button class="btn sec" id="btnReport">שלח לי דוח שבועי (בדיקה)</button>
         <span class="mut" id="exMsg"></span>
       </div>
       <p class="mut">קובץ Excel מעוצב אחד, כמו בדוח השבועי, לפי האתר והצוות שבחרת למעלה. בקובץ 7 גיליונות: סיכום · לפי עובד · הוחמצו · מוצדקות · תקלות · כל הסריקות · חשודות.<br>
@@ -712,7 +737,7 @@ function inScope(site, team) {
 $('scSite').onchange = $('scTeam').onchange = () => {
   scope = { site: $('scSite').value, team: $('scTeam').value }; LS.set('scope:' + me().user, scope); scopeLook();
   const sc = SCREENS[curScreen] || {};
-  if (sc.secs.indexOf('dash') >= 0) renderToday(); if (sc.secs.indexOf('faults') >= 0) renderFaults();
+  if (sc.secs.indexOf('dash') >= 0) { renderToday(); renderFaults(); }
   if (sc.secs.indexOf('points') >= 0) renderPoints(); if (sc.secs.indexOf('qr') >= 0) renderQrList();
   if (sc.secs.indexOf('devices') >= 0) renderDevices(); if (sc.secs.indexOf('emps') >= 0) { renderEmps(); renderAbs(); }
   if (sc.secs.indexOf('reports') >= 0 && repData) runReport();
@@ -778,7 +803,7 @@ const ICONS = {
 const ic = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
 // secs = אילו חלקים (section) מוצגים במסך; scope = האם להציג את שורת אתר/צוות; super = רק למנהל-על
 const SCREENS = {
-  home:     { g: 'home',    secs: ['dash', 'faults'], scope: true },
+  home:     { g: 'home',    secs: ['dash'], scope: true },
   points:   { g: 'points',  secs: ['points'], scope: true, t: 'רשימה ותזמון' },
   route:    { g: 'points',  secs: ['points'], scope: true, t: 'סדר מסלול' },
   newpoint: { g: 'points',  secs: ['points'], scope: true, t: 'נקודה חדשה' },
@@ -814,7 +839,7 @@ async function go(scr) {
   if (!same) window.scrollTo(0, 0);
   const has = (k) => sc.secs.indexOf(k) >= 0;
   if (has('dash')) loadToday();
-  if (has('faults')) loadFaults();
+  if (has('dash')) loadFaults();
   if (has('qr')) renderQrList();
   if (has('devices')) { if (data) renderDevices(); loadData().then(renderDevices); }
   if (has('emps')) { if (data) renderEmps(); loadAbs(); loadData().then(renderEmps); }
@@ -1265,6 +1290,7 @@ async function loadToday(pre) {
     $('faultBadge').textContent = t.openFaults || '';
     todayPoints = t.points;
     renderToday();
+    if (lastFaults && (t.openFaults || 0) !== lastFaults.open.length) loadFaults();
   } catch (e) { $('dashTime').textContent = 'שגיאה: ' + e.message; }
   if ($('tab-dash').classList.contains('on') && dashIsToday) dashTimer = setTimeout(loadToday, 30000);
 }
@@ -1272,7 +1298,7 @@ async function loadToday(pre) {
 function donut(parts, size, center, sub) {
   const tot = parts.reduce((a, p) => a + p.v, 0), r = size / 2 - size * .08 - 2, C = 2 * Math.PI * r;
   let off = 0, segs = '';
-  if (!tot) segs = '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#e6eaf2" stroke-width="' + (size * .16) + '"/>';
+  if (!tot) segs = '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" style="stroke:var(--line)" stroke-width="' + (size * .16) + '"/>';
   parts.forEach(p => { if (!p.v) return; const len = p.v / tot * C;
     segs += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + p.c + '" stroke-width="' + (size * .16) +
       '" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"' +
@@ -1283,8 +1309,8 @@ function donut(parts, size, center, sub) {
         '" font-weight="800" fill="' + (big ? (PIE.txt || '#fff') : p.c) + '" style="pointer-events:none">' + p.v + '</text>'; }
     off += len; });
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="overflow:visible;margin:14px">' + segs +
-    '<text x="50%" y="' + (sub ? '47%' : '53%') + '" text-anchor="middle" dominant-baseline="middle" font-size="' + size * .2 + '" font-weight="800" fill="#0D1855">' + center + '</text>' +
-    (sub ? '<text x="50%" y="64%" text-anchor="middle" font-size="' + Math.max(11, size * .075) + '" fill="#6b7489">' + esc(sub) + '</text>' : '') + '</svg>';
+    '<text x="50%" y="' + (sub ? '47%' : '53%') + '" text-anchor="middle" dominant-baseline="middle" font-size="' + size * .2 + '" font-weight="800" fill="#0D1855" style="fill:var(--navy)">' + center + '</text>' +
+    (sub ? '<text x="50%" y="64%" text-anchor="middle" font-size="' + Math.max(11, size * .075) + '" fill="#6b7489" style="fill:var(--mut)">' + esc(sub) + '</text>' : '') + '</svg>';
 }
 const PIE = { on: '#5BB98C', missed: '#E8806E', excused: '#B9C3D3', txt: '#fff' };   // צבעים רכים: ירוק מרווה, קורל, אפור-כחלחל
 function renderPies(pts) {
@@ -1321,6 +1347,7 @@ function renderToday() {
     ['תקלות פתוחות', t.openFaults || 0], ['חשודות', sum.suspect], ['סריקות', scans.length]]
     .map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('');
   renderPies(pts);
+  renderStats(sum);
   xt('tblToday', { file: 'מצב נקודות ' + t.date, rows: pts, empty: 'אין נקודות באתר/צוות שבחרת',
     rc: p => p.missed ? 'row-err' : p.required ? 'row-ok' : '',
     cols: [
@@ -1366,6 +1393,27 @@ $('btnReport').onclick = async () => {
   catch (e) { notify('שגיאה', esc(e.message)); }
 };
 
+/* 3 מספרים גדולים בראש מסך הבית. תקלות: לפי האתר/הצוות שנבחרו למעלה */
+function openFaultsInScope() {
+  if (lastFaults) return lastFaults.open.filter(x => inScope(x.site, x.team)).length;
+  return lastToday ? lastToday.openFaults || 0 : 0;
+}
+function renderStats(sum) {
+  if (!sum) { const t = lastToday; if (!t) return;
+    sum = t.points.filter(p => inScope(p.site, p.team)).reduce((a, p) => { a.on += p.on; a.missed += p.missed; return a; }, { on: 0, missed: 0 }); }
+  const nf = openFaultsInScope(), day = dashIsToday ? ' היום' : '';
+  $('stats').innerHTML = [
+    ['on', PIE.on, sum.on, 'סיורים', 'בוצעו בזמן' + day],
+    ['missed', PIE.missed, sum.missed, sum.missed === 1 ? 'סיור' : 'סיורים', sum.missed === 1 ? 'הוחמץ' : 'הוחמצו'],
+    ['faults', 'var(--acc)', nf, nf === 1 ? 'תקלה' : 'תקלות', nf === 1 ? 'פתוחה' : 'פתוחות']]
+    .map(x => '<button class="stat" data-st="' + x[0] + '"><i style="background:' + x[1] + '"></i><b>' + x[2] + '</b><span>' + x[3] + '<br>' + x[4] + '</span></button>').join('');
+  $('stats').querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+    if (b.dataset.st === 'faults') return $('faultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (b.dataset.st === 'missed') { showDetail(true); return $('detailCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    $('pieCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
 /* ---------- החמצות: סימון "מוצדק" ---------- */
 let todayPoints = [];
 function showMisses(pointId) {
@@ -1397,6 +1445,7 @@ function showMisses(pointId) {
 
 /* ---------- תקלות ---------- */
 let lastFaults = null;
+const FAULT_IC = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 async function loadFaults() {
   $('faultsOpen').innerHTML = '<p class="mut">טוען…</p>';
   try {
@@ -1410,18 +1459,21 @@ function renderFaults() {
   const f = lastFaults; if (!f) return;
   const open = f.open.filter(x => inScope(x.site, x.team)), closed = f.closed.filter(x => inScope(x.site, x.team));
   const hidden = f.open.length - open.length;
-  $('faultsOpen').innerHTML = (open.length ? open.map(x => '<div class="fault"><div>' + teamChip(x.team) + ' ' + siteChip(x.site) +
-    ' <b>' + esc(x.point) + '</b> <span class="mut">· ' + esc(x.emp) + ' · ' + esc(x.time) + '</span></div>' +
+  $('faultsH').textContent = 'תקלות פתוחות (' + open.length + ')';
+  renderStats();
+  $('faultsOpen').innerHTML = (open.length ? open.map(x => '<div class="fault"><span class="fic">' + FAULT_IC + '</span><div class="fbody">' +
+    '<b>' + esc(x.point) + '</b> ' + siteChip(x.site) + ' ' + teamChip(x.team) +
     '<div class="tr">' + esc(x.translated || x.text || '(ללא תיאור)') + '</div>' +
+    '<div class="mut">' + esc(x.emp) + ' · ' + esc(x.time) + '</div>' +
     (x.translated ? '<div class="orig">מקור (' + esc(x.lang) + '): <span dir="auto">' + esc(x.text) + '</span></div>' : '') +
     (/^https?:/.test(x.photo) ? '<a href="' + esc(x.photo) + '" target="_blank" rel="noopener">📷 פתח תמונה</a>' : (x.photo ? '<div class="mut">' + esc(x.photo) + '</div>' : '')) +
-    '<div style="margin-top:10px">' + (x.canEdit ? '<button class="btn sm" data-close="' + esc(x.id) + '">סמן כטופל…</button>' : '<span class="ro">צפייה בלבד</span>') + '</div></div>').join('')
-    : '<p class="mut">אין תקלות פתוחות באתר/צוות שבחרת 👍</p>') +
+    '</div><div class="fact">' + (x.canEdit ? '<button class="btn sm" data-close="' + esc(x.id) + '">סגור תקלה</button>' : '<span class="ro">צפייה בלבד</span>') + '</div></div>').join('')
+    : '<p class="mut">אין תקלות פתוחות באתר/צוות שבחרת.</p>') +
     (hidden ? '<p class="mut">יש עוד ' + hidden + ' תקלות פתוחות באתרים/צוותים אחרים (שנה את הבחירה למעלה כדי לראות).</p>' : '');
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = async () => {
-    const note = await modal({ title: 'סימון תקלה כטופלה', html: 'מה נעשה? (לא חובה)', input: { placeholder: 'למשל: הוחלפה נורה' }, ok: 'סמן כטופל' });
+    const note = await modal({ title: 'סגירת תקלה', html: 'מה נעשה? (לא חובה)', input: { placeholder: 'למשל: הוחלפה נורה' }, ok: 'סגור תקלה' });
     if (note === null) return;
-    try { await api('admin.closeFault', { id: b.dataset.close, note }); loadFaults(); } catch (e) { notify('שגיאה', esc(e.message)); }
+    try { await api('admin.closeFault', { id: b.dataset.close, note }); toast('התקלה נסגרה ונשמרה בהיסטוריה'); loadFaults(); } catch (e) { notify('שגיאה', esc(e.message)); }
   });
   xt('tblFaultsClosed', { file: 'תקלות שטופלו', rows: closed, empty: 'עדיין אין',
     cols: [
