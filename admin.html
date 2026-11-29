@@ -240,7 +240,7 @@
 
   <!-- נקודות -->
   <section id="tab-points" class="tab">
-    <div class="card"><div class="bar" style="justify-content:space-between"><h2 id="ptsH" style="margin:0">כל הנקודות</h2><button class="btn" id="btnNew2">+ נקודה חדשה</button></div>
+    <div class="card"><div class="bar" style="justify-content:space-between"><h2 id="ptsH" style="margin:0">כל הנקודות</h2><div class="bar" style="gap:8px"><button class="btn sec" id="btnRoute">סדר מסלול</button><button class="btn" id="btnNew2">+ נקודה חדשה</button></div></div>
       <p class="mut">כדי להפסיק נקודה, בטל את הסימון "פעיל" (ההיסטוריה שלה נשמרת). אפשר לערוך גם ישירות בגיליון.</p>
       <div id="tblPoints"></div></div>
     <div class="card" id="pointCard">
@@ -250,6 +250,7 @@
       <div class="grid">
         <div><label>שם נקודה *</label><input id="f_name" placeholder="חדר UPS 2"></div>
         <div><label>מספר (מופיע גדול על התווית)</label><input id="f_num" placeholder="14"></div>
+        <div><label>מספר במסלול (הסדר בטלפון)</label><input id="f_route" type="number" min="1" placeholder="אוטומטי"></div>
         <div><label>אתר *</label><select id="f_site"></select></div>
         <div><label>קומה</label><input id="f_floor" placeholder="2"></div>
         <div><label>תיאור</label><input id="f_desc"></div>
@@ -907,7 +908,7 @@ function schedFromPoint(p) {
 
 function clearForm() {
   editingId = ''; DIRTY.point = false;
-  ['f_name', 'f_num', 'f_site', 'f_floor', 'f_desc', 'f_team', 'f_gap']
+  ['f_name', 'f_num', 'f_route', 'f_site', 'f_floor', 'f_desc', 'f_team', 'f_gap']
     .concat(Object.keys(NAME_COLS).map(k => 'f_n_' + k)).forEach(id => { if ($(id)) $(id).value = ''; });
   const defSite = scope.site && scope.site !== '*mine' && (data.editSites || []).indexOf(scope.site) >= 0 ? scope.site : (data.editSites || [])[0] || '';
   fillSiteSelect('f_site', defSite);
@@ -943,6 +944,7 @@ async function editPoint(id) {
   editingId = id; DIRTY.point = false;
   $('f_name').value = p['שם נקודה']; fillSiteSelect('f_site', p['קוד אתר']); $('f_desc').value = p['תיאור'];
   $('f_num').value = p['מספר'] || ''; $('f_floor').value = p['קומה'] || '';
+  { const o = routeOrder(p['קוד אתר'], p['צוות']).indexOf(p.PointID); $('f_route').value = o >= 0 ? o + 1 : ''; }
   $('f_team').value = p['צוות'];
   fillOwner(p['עובד אחראי'] || '');
   $('f_gap').value = p["מרווח מינימלי (דק')"];
@@ -984,12 +986,82 @@ $('btnSave').onclick = async () => {
   const dup = pt['מספר'] && data.points.find(x => x.PointID !== editingId && String(x['מספר']).trim() === pt['מספר'] && x['קוד אתר'] === pt['קוד אתר']);
   if (dup && !await modal({ title: 'מספר כפול', html: 'המספר <b>' + esc(pt['מספר']) + '</b> כבר קיים באתר ' + esc(pt['קוד אתר']) + ': ' + esc(dup['שם נקודה']) + '.<br>על התוויות יופיעו שני מספרים זהים. לשמור בכל זאת?', ok: 'שמור בכל זאת' })) return;
   $('saveMsg').textContent = 'שומר…';
+  const wantPos = parseInt($('f_route').value, 10);
   try {
     const r = await api('admin.savePoint', { point: pt, withData: true });
+    // "מספר במסלול": מזיזים את הנקודה למקום הזה בסדר של האתר+צוות שלה
+    if (wantPos > 0 && pt['צוות']) {
+      const order = routeOrder(pt['קוד אתר'], pt['צוות']).filter(id => id !== r.id);
+      order.splice(Math.min(wantPos - 1, order.length), 0, r.id);
+      const cur = routeOf(pt['קוד אתר'], pt['צוות']);
+      await api('admin.saveRoute', { route: { site: pt['קוד אתר'], team: pt['צוות'], mode: cur ? cur.mode : 'מסלול', order }, withData: true });
+    }
     clearForm();
     $('saveMsg').textContent = 'נשמר ✓ (' + r.id + ')';
   } catch (e) { $('saveMsg').textContent = e.message; }
 };
+
+/* ---------- סדר מסלול (הסדר שבו הנקודות מופיעות בטלפון) ---------- */
+const routeOf = (site, team) => (data.routes || []).find(r => r.site === site && r.team === team);
+/** הסדר הנוכחי: מה שנשמר, ונקודות חדשות בסוף לפי המספר שלהן */
+function routeOrder(site, team) {
+  const pts = data.points.filter(p => p['קוד אתר'] === site && p['צוות'] === team && isOn(p['פעיל']));
+  const ids = new Set(pts.map(p => p.PointID));
+  const saved = ((routeOf(site, team) || {}).order || []).filter(id => ids.has(id));
+  const rest = pts.filter(p => saved.indexOf(p.PointID) < 0)
+    .sort((a, b) => (Number(a['מספר']) || 1e9) - (Number(b['מספר']) || 1e9) || String(a['שם נקודה']).localeCompare(b['שם נקודה'], 'he'))
+    .map(p => p.PointID);
+  return saved.concat(rest);
+}
+async function openRoute() {
+  const sites = data.editSites || [];
+  if (!sites.length) return notify('אין הרשאה', 'אין לך אתרים לעריכה.');
+  let site = sites.indexOf($('scSite').value) >= 0 ? $('scSite').value : sites[0];
+  let team = ($('scTeam') && $('scTeam').value) || (data.teams || [])[0] || '';
+  let order = [], mode = 'מסלול';
+  const byId = {}; data.points.forEach(p => byId[p.PointID] = p);
+  const load = () => { order = routeOrder(site, team); const r = routeOf(site, team); mode = r ? r.mode : 'מסלול'; };
+  const draw = () => {
+    $('rt_mode').checked = mode === 'בלי סדר';
+    $('rt_list').classList.toggle('off', mode === 'בלי סדר');
+    $('rt_list').innerHTML = order.length ? order.map((id, i) => { const p = byId[id];
+      return '<li draggable="true" data-i="' + i + '"><span class="h" aria-hidden="true">⠿</span><b>' + (i + 1) + '</b>' +
+        '<span class="nm">' + esc((p['מספר'] ? p['מספר'] + ' · ' : '') + p['שם נקודה']) + (p['קומה'] ? ' <span class="mut">· קומה ' + esc(p['קומה']) + '</span>' : '') + '</span>' +
+        '<button type="button" class="btn sec sm" data-up="' + i + '" aria-label="למעלה">▲</button><button type="button" class="btn sec sm" data-dn="' + i + '" aria-label="למטה">▼</button></li>'; }).join('')
+      : '<li class="mut" style="cursor:default">אין נקודות פעילות לצוות הזה באתר הזה.</li>';
+    const move = (a, b) => { if (b < 0 || b >= order.length) return; const [x] = order.splice(a, 1); order.splice(b, 0, x); draw(); };
+    $('rt_list').querySelectorAll('[data-up]').forEach(b => b.onclick = () => move(+b.dataset.up, +b.dataset.up - 1));
+    $('rt_list').querySelectorAll('[data-dn]').forEach(b => b.onclick = () => move(+b.dataset.dn, +b.dataset.dn + 1));
+    let from = -1;
+    $('rt_list').querySelectorAll('li[draggable]').forEach(li => {
+      li.ondragstart = (e) => { from = +li.dataset.i; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', li.dataset.i); } catch (x) {} };
+      li.ondragend = () => li.classList.remove('drag');
+      li.ondragover = (e) => { e.preventDefault(); li.classList.add('over'); };
+      li.ondragleave = () => li.classList.remove('over');
+      li.ondrop = (e) => { e.preventDefault(); li.classList.remove('over'); if (from >= 0) move(from, +li.dataset.i); from = -1; };
+    });
+  };
+  const html = '<style>#rt_list{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}' +
+    '#rt_list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;cursor:grab}' +
+    '#rt_list li b{width:26px;text-align:center;color:var(--acc)}#rt_list li .nm{flex:1}#rt_list li .h{color:#94a3b8;font-size:18px}' +
+    '#rt_list li.drag{opacity:.4}#rt_list li.over{box-shadow:inset 0 3px 0 #2563eb}#rt_list.off{opacity:.45}</style>' +
+    '<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>אתר</label><select id="rt_site">' + sites.map(x => '<option' + (x === site ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div>' +
+    '<div><label>צוות</label><select id="rt_team">' + (data.teams || []).map(x => '<option' + (x === team ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div></div>' +
+    '<label style="margin-top:12px;display:flex;align-items:center;color:var(--fg)"><input type="checkbox" class="chk" id="rt_mode">בלי סדר קבוע – הטלפון יציג את הנקודות לפי מה שצריך לסרוק קודם</label>' +
+    '<p class="mut" style="margin:8px 0 0">גרור נקודה למקום שלה, או השתמש בחיצים. זה הסדר שבו העובד יראה את הנקודות בטלפון.</p><ol id="rt_list"></ol>';
+  const ok = await modal({ title: 'סדר מסלול', html, ok: 'שמור סדר', onOpen: () => {
+    $('rt_site').onchange = () => { site = $('rt_site').value; load(); draw(); };
+    $('rt_team').onchange = () => { team = $('rt_team').value; load(); draw(); };
+    $('rt_mode').onchange = () => { mode = $('rt_mode').checked ? 'בלי סדר' : 'מסלול'; draw(); };
+    load(); draw();
+  } });
+  if (!ok) return;
+  try {
+    await api('admin.saveRoute', { route: { site, team, mode, order }, withData: true });
+    notify('נשמר ✓', 'הסדר של ' + esc(team) + ' ב-' + esc(site) + ' עודכן. הטלפונים יקבלו אותו תוך דקה.');
+  } catch (e) { notify('שגיאה', esc(e.message)); }
+}
+$('btnRoute').onclick = () => openRoute();
 
 /* ---------- דשבורד ---------- */
 let dashTimer = null;

@@ -64,6 +64,39 @@
   #faultPreview { display:none; max-width:100%; max-height:240px; border-radius:10px; margin:0 auto 10px; }
   #btnRemovePhoto { display:none; margin:0 auto 14px; background:none; border:0; color:#fca5a5; text-decoration:underline; }
   .row2 { display:flex; gap:10px; } .row2 .btn { flex:1; }
+  /* המסלול של היום */
+  #scr-route { padding:14px 12px 24px; }
+  .rtHead { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:2px 4px 6px; }
+  .rtHead h2 { margin:0; }
+  #rtCount { color:#4ade80; font-weight:700; font-size:15px; white-space:nowrap; }
+  .rtBar { height:8px; background:var(--card); border-radius:4px; overflow:hidden; margin:0 4px 12px; }
+  .rtBar i { display:block; height:100%; width:0; background:#22c55e; transition:width .4s; }
+  .rt { display:flex; align-items:center; gap:12px; width:100%; text-align:start; color:var(--fg); background:#16223d; border:1px solid transparent;
+    border-radius:14px; padding:12px; margin-bottom:8px; min-height:64px; font-size:16px; }
+  .rt .n { width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; background:#334155; color:#cbd5e1; }
+  .rt .tx { flex:1; min-width:0; } .rt .tx b { font-weight:600; display:block; }
+  .rt small { display:block; font-size:13px; color:var(--mut); margin-top:2px; }
+  .rt .cnt { font-size:13px; color:#cbd5e1; background:#0b1220; border-radius:8px; padding:2px 8px; white-space:nowrap; }
+  .rt .go { background:var(--acc); color:#fff; border-radius:10px; padding:8px 12px; font-size:14px; font-weight:700; white-space:nowrap; }
+  .rt.done { opacity:.72; } .rt.done .n { background:#16a34a; color:#fff; } .rt.done small { color:#86efac; }
+  .rt.miss { background:#2a1418; border-color:#7f1d1d; } .rt.miss .n { background:#dc2626; color:#fff; } .rt.miss small { color:#fca5a5; }
+  .rt.now { background:#33250a; border:2px solid #f59e0b; } .rt.now .n { background:#f59e0b; color:#1f1300; } .rt.now small { color:#fcd34d; }
+  .rt.next { box-shadow:0 0 0 3px rgba(245,158,11,.25); }
+  .rt .pend { color:#fcd34d; }
+  .rtSec { font-size:13px; color:var(--mut); margin:14px 6px 6px; }
+  .rtOk { background:#123524; border:1px solid #166534; color:#bbf7d0; border-radius:12px; padding:12px; margin-bottom:10px; font-size:15px; }
+  #btnFree { margin-top:8px; }
+  #btnSwitch2 { display:block; margin:14px auto 0; background:none; border:1px solid #334155; color:var(--mut); padding:10px 18px; border-radius:10px; font-size:14px; }
+  #rtUpd { text-align:center; }
+  #scanTop { display:none; align-items:center; gap:10px; padding:8px 12px; background:#020617; }
+  #scanTop.on { display:flex; }
+  #btnBack { background:none; border:0; color:#93c5fd; font-size:15px; padding:8px 4px; white-space:nowrap; }
+  #target { flex:1; font-size:15px; } #target b { color:#fcd34d; }
+  #ovNote { display:none; max-width:420px; margin-top:12px; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; font-size:16px; }
+  #ovNote.on { display:block; }
+  #toast { position:fixed; left:14px; right:14px; bottom:22px; z-index:20; background:#334155; color:#fff; border-radius:12px; padding:14px; text-align:center;
+    font-size:16px; opacity:0; transform:translateY(20px); transition:opacity .25s, transform .25s; pointer-events:none; }
+  #toast.on { opacity:1; transform:none; }
 </style>
 </head>
 <body>
@@ -110,8 +143,19 @@
   <div class="msg" id="empMsg"></div>
 </section>
 
+<!-- המסלול של היום: כל נקודות המשמרת לפי הסדר. לחיצה על נקודה → סריקה -->
+<section id="scr-route" class="screen">
+  <div class="rtHead"><h2 id="rtTitle"></h2><span id="rtCount"></span></div>
+  <div class="rtBar"><i id="rtBarI"></i></div>
+  <div id="rtList"></div>
+  <button class="btn sec" id="btnFree"></button>
+  <button id="btnSwitch2"></button>
+  <div class="msg" id="rtUpd"></div>
+</section>
+
 <!-- מסך סריקה -->
 <section id="scr-scan" class="screen">
+  <div id="scanTop"><button id="btnBack"></button><div id="target"></div></div>
   <div id="reader"></div>
   <div id="hint"></div>
   <button id="btnSwitch"></button>
@@ -129,8 +173,9 @@
   <div class="msg" id="faultMsg"></div>
 </section>
 
+<div id="toast" role="status"></div>
 <div id="overlay">
-  <div id="ovIcon"></div><div id="ovTitle"></div><div id="ovSub"></div><div id="ovChips"></div><div id="ovStatus"></div>
+  <div id="ovIcon"></div><div id="ovTitle"></div><div id="ovSub"></div><div id="ovChips"></div><div id="ovStatus"></div><div id="ovNote"></div>
   <div id="ovActions"><button id="btnOk"><b>✓</b><span></span></button><button id="btnFault"><b>⚠</b><span></span></button></div>
   <div id="ovBar"></div><div id="ovCount"></div>
 </div>
@@ -180,7 +225,12 @@ function applyLang() {
   $('btnOk').querySelector('span').textContent = t('ok');
   $('btnFault').querySelector('span').textContent = t('fault');
   $('blockedMsg').textContent = t('deviceBlocked');
+  $('rtTitle').textContent = t('routeTitle');
+  $('btnFree').textContent = t('freeScan');
+  $('btnBack').textContent = (I18N[lang()].dir === 'rtl' ? '→ ' : '← ') + t('backToList');
+  $('btnSwitch2').textContent = t('switchEmp');
 }
+const tt = (key, m) => Object.keys(m).reduce((s, k) => s.split('{' + k + '}').join(m[k]), t(key));
 const pname = (p) => (p.num ? p.num + ' · ' : '') + ((p.names && p.names[lang()]) || p.name);
 
 /* ---------- צבעים ---------- */
@@ -205,7 +255,7 @@ async function api(action, data = {}) {
 }
 
 async function loadConfig() {
-  try { cfg = await api('config', { deviceId }); LS.set('cfg', cfg); } catch (e) { }
+  try { cfg = await api('config', { deviceId }); applyQueue(); LS.set('cfg', cfg); } catch (e) { }
   return cfg;
 }
 
@@ -217,7 +267,76 @@ const myTeam = () => devTeam() || (emp && emp.team) || '';
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  if (id === 'scr-scan') startCam(); else stopCam();
+  if (id === 'scr-scan') { startCam(); showTarget(); } else stopCam();
+  if (id === 'scr-route') renderRoute();
+}
+
+/* ---------- המסלול של היום ---------- */
+// השרת שולח בכל רענון (cfg.plan) שורה לכל נקודה: done/total, st = now/wait/later/done/miss, order, mode.
+// בלי קליטה: אחרי סריקה מעדכנים את השורה מקומית, עד שהשרת שולח את המצב האמיתי.
+let target = null, homeAfter = false;
+const usePlan = () => !!(cfg && cfg.plan && Array.isArray(cfg.plan.points));
+function planRows() {
+  if (!usePlan()) return [];
+  const byId = {}; (cfg.points || []).forEach(p => byId[p.id] = p);
+  return cfg.plan.points.map(x => Object.assign({}, byId[x.id] || {}, x, { id: x.id }))
+    .filter(x => x.name && (!myTeam() || !x.team || x.team === myTeam()));
+}
+function bumpPlan(pointId) {          // סריקה שעוד לא הגיעה לשרת – מסמנים אותה מקומית
+  const x = usePlan() && cfg.plan.points.find(r => r.id === pointId);
+  if (!x || x.done >= x.total) return;
+  x.done++; x.last = hm(new Date());
+  if (x.done >= x.total) x.st = x.missed ? 'miss' : 'done'; else { x.st = 'later'; x.at = ''; }
+}
+function applyQueue() { if (usePlan()) queue.forEach(q => bumpPlan(q.pointId)); }
+const goHome = () => { target = null; if (usePlan() && !needEmployee()) show('scr-route'); else route(); };
+function toast(msg) { const e = $('toast'); e.textContent = msg; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); }
+function rowHtml(x, idx, timeMode, isNext) {
+  const pend = queue.some(q => q.pointId === x.id);
+  const n = x.st === 'done' ? '✓' : x.st === 'miss' ? '✕' : (timeMode ? (x.num || '•') : idx + 1);
+  const sub = x.st === 'now' ? t('nowUntil', x.until) + (x.floor !== '' && x.floor != null ? ' · ' + t('floorN', x.floor) : '')
+    : x.st === 'wait' ? t('againFrom', x.at)
+    : x.st === 'later' ? (x.at ? t('fromT', x.at) + (x.floor !== '' && x.floor != null ? ' · ' + t('floorN', x.floor) : '') : t('scannedAt', x.last))
+    : x.st === 'done' ? t('scannedAt', x.last) : t('missedT');
+  const extra = ((x.missed && x.st !== 'miss') ? ' · ' + t('missedN', x.missed) : '') + (pend ? ' · <span class="pend">' + esc(t('pendingSend')) + '</span>' : '');
+  return '<button class="rt ' + x.st + (isNext ? ' next' : '') + '" data-id="' + esc(x.id) + '"><span class="n">' + esc(n) + '</span>' +
+    '<span class="tx"><b>' + esc(pname(x)) + '</b><small>' + esc(sub) + extra + '</small></span>' +
+    (x.total > 1 ? '<span class="cnt">' + x.done + '/' + x.total + '</span>' : '') +
+    (x.st === 'now' ? '<span class="go">' + esc(t('scanBtn')) + '</span>' : '') + '</button>';
+}
+function renderRoute() {
+  const rows = planRows();
+  const timeMode = rows.length > 0 && rows.every(x => x.mode === 'בלי סדר');
+  const W = { now: 0, wait: 1, later: 1, miss: 2, done: 3 };
+  const list = timeMode ? rows.slice().sort((a, b) => (W[a.st] - W[b.st]) || (a.due - b.due) || (Number(a.num) || 0) - (Number(b.num) || 0))
+    : rows.slice().sort((a, b) => (a.order - b.order) || (Number(a.num) || 0) - (Number(b.num) || 0));
+  const done = rows.reduce((a, x) => a + x.done, 0), total = rows.reduce((a, x) => a + x.total, 0);
+  $('rtCount').textContent = total ? tt('doneOf', { a: done, b: total }) : '';
+  $('rtBarI').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  const next = list.find(x => x.st === 'now');
+  let h = !rows.length ? '<div class="msg">' + esc(t('noPlan')) + '</div>' : !next ? '<div class="rtOk">✓ ' + esc(t('allDoneNow')) + '</div>' : '';
+  if (timeMode) {
+    const open = list.filter(x => x.st !== 'done'), dn = list.filter(x => x.st === 'done');
+    h += open.map((x, i) => rowHtml(x, i, true, x === next)).join('') +
+      (dn.length ? '<div class="rtSec">✓ ' + dn.length + '</div>' + dn.map((x, i) => rowHtml(x, i, true)).join('') : '');
+  } else h += list.map((x, i) => rowHtml(x, i, false, x === next)).join('');
+  $('rtList').innerHTML = h;
+  $('rtList').querySelectorAll('.rt').forEach(b => b.onclick = () => {
+    unlockAudio();
+    const x = rows.find(r => r.id === b.dataset.id); if (!x) return;
+    if (x.st === 'now') { target = x; show('scr-scan'); }
+    else if (x.st === 'wait') toast(t('tapWait', x.at));
+    else if (x.st === 'later') toast(x.at ? t('tapLater', x.at) : t('scannedAt', x.last));
+    else if (x.st === 'done') toast(t('tapDone'));
+    else toast(t('tapMiss'));
+  });
+  $('btnSwitch2').style.display = fixedEmp() ? 'none' : '';
+  $('rtUpd').textContent = cfg.plan.now ? t('upd', cfg.plan.now) : '';
+  updateHeader();
+}
+function showTarget() {
+  $('scanTop').classList.toggle('on', usePlan());
+  $('target').innerHTML = target ? esc(t('scanningFor')) + ' <b>' + esc(pname(target)) + '</b>' : esc(t('freeScan'));
 }
 
 function route() {
@@ -233,7 +352,7 @@ function route() {
   } else if (needEmployee()) { applyLang(); return showEmployees(); }
   applyLang();
   $('btnSwitch').style.display = fixedEmp() ? 'none' : '';
-  show('scr-scan');
+  show(usePlan() ? 'scr-route' : 'scr-scan');      // שרת ישן בלי תוכנית → ישר לסריקה, כמו קודם
   updateHeader();
 }
 
@@ -339,8 +458,13 @@ function onCode(text) {
   queue.push(scan); LS.set('queue', queue);
   lastByPoint[p.id] = Date.now(); LS.set('lastByPoint', lastByPoint);
   lastScan = { id: scan.id, point: p };
+  bumpPlan(p.id); LS.set('cfg', cfg);
+  // בחר נקודה אחת וסרק אחרת: הסריקה מתקבלת (הברקוד קובע), ומסבירים לעובד
+  const note = target && target.id !== p.id ? tt('wrongPoint', { a: pname(target), b: pname(p) }) : '';
 
   feedback('ok', '✓', t('scanned'), pname(p) + ' · ' + hm(now), navigator.onLine ? t('sending') : t('savedOffline'), p, true);
+  $('ovNote').textContent = note; $('ovNote').classList.toggle('on', !!note);
+  homeAfter = true;
   sync(scan.id);
 }
 
@@ -359,6 +483,7 @@ async function sync(watchId) {
       const res = await api('scan', { deviceId, deviceNow: new Date().toISOString(), scans: batch });
       const done = new Set(res.results.map(r => r.id));
       queue = queue.filter(s => !done.has(s.id)); LS.set('queue', queue);
+      if (done.size && usePlan()) loadConfig().then(refreshDevice);      // המצב האמיתי של המסלול מהשרת
       const mine = watchId && res.results.find(r => r.id === watchId);
       if (mine && $('overlay').classList.contains('show')) {
         if (!mine.ok) {
@@ -428,11 +553,15 @@ function feedback(kind, icon, title, sub, status = '', point = null, withActions
     ovTimer = setTimeout(closeOverlay, 3000);
   }
 }
-function closeOverlay() { clearTimeout(ovTimer); clearInterval(ovTick); $('overlay').className = ''; busy = false; }
+function closeOverlay() {
+  clearTimeout(ovTimer); clearInterval(ovTick); $('overlay').className = ''; busy = false;
+  $('ovNote').classList.remove('on');
+  if (homeAfter) { homeAfter = false; if (usePlan()) goHome(); }     // אחרי סריקה מוצלחת – חזרה לרשימה
+}
 const setOvStatus = (x) => { if ($('overlay').classList.contains('show')) $('ovStatus').textContent = x; };
 
 $('btnOk').onclick = (e) => { e.stopPropagation(); closeOverlay(); };
-$('btnFault').onclick = (e) => { e.stopPropagation(); clearTimeout(ovTimer); clearInterval(ovTick); $('overlay').className = ''; openFault(); };
+$('btnFault').onclick = (e) => { e.stopPropagation(); clearTimeout(ovTimer); clearInterval(ovTick); $('overlay').className = ''; homeAfter = false; openFault(); };
 $('overlay').onclick = () => { if (!$('ovActions').classList.contains('on')) closeOverlay(); };
 
 /* ---------- דיווח תקלה ---------- */
@@ -472,7 +601,7 @@ $('faultPhoto').onchange = (ev) => {
   ev.target.value = '';
 };
 $('btnRemovePhoto').onclick = () => setPhoto(null);
-$('btnFaultCancel').onclick = () => { setPhoto(null); show('scr-scan'); };
+$('btnFaultCancel').onclick = () => { setPhoto(null); usePlan() ? goHome() : show('scr-scan'); };
 function saveFaults() {
   if (LS.set('faults', faultQueue)) return;
   // אין מקום בזיכרון הטלפון: שומרים בלי התמונות (הטקסט חשוב יותר)
@@ -486,7 +615,7 @@ $('btnFaultSend').onclick = () => {
     lang: lang(), text: text, photo: photoData, employee: emp ? emp.name : '' });
   saveFaults();
   setPhoto(null);
-  show('scr-scan');
+  usePlan() ? goHome() : show('scr-scan');
   feedback('ok', '✓', navigator.onLine ? t('faultSent') : t('faultSaved'), pname(p), '', p);
   sync();
 };
@@ -530,6 +659,9 @@ $('btnReg').onclick = async () => {
 };
 $('btnReRegister').onclick = () => { deviceId = null; LS.set('deviceId', null); emp = null; LS.set('emp', null); showRegister(); };
 $('btnSwitch').onclick = () => { emp = null; LS.set('emp', null); showEmployees(); };
+$('btnSwitch2').onclick = () => { emp = null; LS.set('emp', null); showEmployees(); };
+$('btnFree').onclick = () => { unlockAudio(); target = null; show('scr-scan'); };
+$('btnBack').onclick = () => goHome();
 document.body.addEventListener('click', unlockAudio, { once: true });
 
 window.addEventListener('online', () => { updateHeader(); sync(); loadConfig().then(refreshDevice); });
@@ -537,13 +669,13 @@ window.addEventListener('offline', updateHeader);
 setInterval(sync, 20000);                                                    // ניסיון שליחה חוזר
 // שינויים מהמנהל: כל דקה כשהאפליקציה פתוחה ומוצגת (טלפון ברקע/כבוי לא שולח בקשות)
 setInterval(() => { if (navigator.onLine && document.visibilityState === 'visible' && deviceId) loadConfig().then(refreshDevice); }, 60000);
-setInterval(() => { if (deviceId && cfg && needEmployee() && $('scr-scan').classList.contains('on')) showEmployees(); }, 60000);
+setInterval(() => { if (deviceId && cfg && needEmployee() && ($('scr-scan').classList.contains('on') || $('scr-route').classList.contains('on'))) showEmployees(); }, 60000);
 
 // הגיעו הגדרות חדשות מהשרת (המנהל שינה שיוך / חסם / שחרר / עדכן עובדים) → מעדכנים את המסך מיד
 function refreshDevice() {
   if (!cfg || !deviceId) return;
   if ($('scr-register').classList.contains('on') || $('scr-fault') && $('scr-fault').classList.contains('on')) return;   // לא מפריעים באמצע טופס
-  const onScan = $('scr-scan').classList.contains('on'), onEmp = $('scr-employee').classList.contains('on'), onBlocked = $('scr-blocked').classList.contains('on');
+  const onScan = $('scr-scan').classList.contains('on') || $('scr-route').classList.contains('on'), onEmp = $('scr-employee').classList.contains('on'), onBlocked = $('scr-blocked').classList.contains('on');
   if (cfg.released) return route();
   const wrong = cfg.deviceOk === false || (fixedEmp() && (!emp || emp.name !== cfg.device.employee)) ||
     (!fixedEmp() && emp && devTeam() && emp.team !== devTeam()) ||
@@ -552,6 +684,8 @@ function refreshDevice() {
   if (onBlocked && cfg.deviceOk !== false) return route();                              // הטלפון שוחרר מחסימה
   if (onEmp) return showEmployees();                                                    // רשימת העובדים התעדכנה
   applyLang(); updateHeader();
+  if ($('scr-route').classList.contains('on')) renderRoute();                           // מצב הנקודות התעדכן
+  else if ($('scr-scan').classList.contains('on') && usePlan() && !$('scanTop').classList.contains('on')) showTarget();
 }
 
 // השארת המסך דלוק בזמן סיור

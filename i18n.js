@@ -3,6 +3,8 @@
 const I18N = {
   he: {
     dir: 'rtl', langName: 'עברית',
+    // המסלול של היום
+    floorN: "קומה {n}", routeTitle: "המסלול של היום", doneOf: "{a} מתוך {b}", nowUntil: "עכשיו · עד {n}", fromT: "מ-{n}", againFrom: "אפשר שוב מ-{n}", scannedAt: "נסרק {n}", missedT: "הוחמץ", missedN: "הוחמצו {n}", allDoneNow: "כל מה שנדרש עד עכשיו בוצע", freeScan: "סריקה חופשית", backToList: "חזרה לרשימה", scanningFor: "סורקים את:", scanBtn: "סרוק", wrongPoint: "בחרת \"{a}\" אבל סרקת \"{b}\". הסריקה נרשמה ל\"{b}\".", tapLater: "עוד לא הגיע הזמן – אפשר לסרוק מ-{n}", tapWait: "כבר נסרק – אפשר לסרוק שוב מ-{n}", tapDone: "הכול בוצע לנקודה הזו היום", tapMiss: "הזמן לנקודה הזו עבר", noPlan: "אין נקודות לסריקה היום", pendingSend: "ממתין לשליחה", upd: "עודכן {n}",
     scanHint: 'כוון את המצלמה אל הברקוד',
     switchEmp: 'החלף עובד',
     whoOnShift: 'מי במשמרת?',
@@ -28,6 +30,8 @@ const I18N = {
   },
   ru: {
     dir: 'ltr', langName: 'Русский',
+    // המסלול של היום
+    floorN: "этаж {n}", routeTitle: "Маршрут на сегодня", doneOf: "{a} из {b}", nowUntil: "Сейчас · до {n}", fromT: "с {n}", againFrom: "Снова можно с {n}", scannedAt: "Отсканировано {n}", missedT: "Пропущено", missedN: "Пропущено: {n}", allDoneNow: "Всё, что нужно на сейчас, выполнено", freeScan: "Свободное сканирование", backToList: "Назад к списку", scanningFor: "Сканируем:", scanBtn: "Сканировать", wrongPoint: "Вы выбрали «{a}», но отсканировали «{b}». Скан записан на «{b}».", tapLater: "Ещё не время – можно сканировать с {n}", tapWait: "Уже отсканировано – снова можно с {n}", tapDone: "На сегодня всё выполнено", tapMiss: "Время для этой точки прошло", noPlan: "Сегодня нет точек для сканирования", pendingSend: "ждёт отправки", upd: "Обновлено {n}",
     scanHint: 'Наведите камеру на QR-код',
     switchEmp: 'Сменить сотрудника',
     whoOnShift: 'Кто на смене?',
@@ -53,6 +57,8 @@ const I18N = {
   },
   ar: {
     dir: 'rtl', langName: 'العربية',
+    // המסלול של היום
+    floorN: "الطابق {n}", routeTitle: "مسار اليوم", doneOf: "{a} من {b}", nowUntil: "الآن · حتى {n}", fromT: "من {n}", againFrom: "يمكن المسح مجددًا من {n}", scannedAt: "تم المسح {n}", missedT: "فائت", missedN: "فائتة: {n}", allDoneNow: "تم كل المطلوب حتى الآن", freeScan: "مسح حر", backToList: "العودة إلى القائمة", scanningFor: "نمسح:", scanBtn: "امسح", wrongPoint: "اخترت «{a}» لكنك مسحت «{b}». تم تسجيل المسح لـ«{b}».", tapLater: "لم يحن الوقت بعد – يمكن المسح من {n}", tapWait: "تم المسح – يمكن المسح مجددًا من {n}", tapDone: "تم كل شيء لهذه النقطة اليوم", tapMiss: "انتهى وقت هذه النقطة", noPlan: "لا توجد نقاط للمسح اليوم", pendingSend: "بانتظار الإرسال", upd: "تم التحديث {n}",
     scanHint: 'وجّه الكاميرا نحو الرمز',
     switchEmp: 'تغيير الموظف',
     whoOnShift: 'من في الوردية؟',
@@ -78,6 +84,8 @@ const I18N = {
   },
   am: {
     dir: 'ltr', langName: 'አማርኛ',
+    // המסלול של היום
+    floorN: "ፎቅ {n}", routeTitle: "የዛሬው መስመር", doneOf: "{a} / {b}", nowUntil: "አሁን · እስከ {n}", fromT: "ከ {n} ጀምሮ", againFrom: "እንደገና ከ {n} ጀምሮ", scannedAt: "ተቃኝቷል {n}", missedT: "ቀርቷል", missedN: "የቀሩ: {n}", allDoneNow: "እስካሁን የሚያስፈልገው ሁሉ ተከናውኗል", freeScan: "ነፃ ቅኝት", backToList: "ወደ ዝርዝሩ ተመለስ", scanningFor: "እየቃኘን ነው:", scanBtn: "ቃኝ", wrongPoint: "«{a}» መርጠዋል ግን «{b}» ቃኝተዋል። ቅኝቱ ለ«{b}» ተመዝግቧል።", tapLater: "ገና ጊዜው አልደረሰም – ከ {n} ጀምሮ መቃኘት ይቻላል", tapWait: "ተቃኝቷል – እንደገና ከ {n} ጀምሮ", tapDone: "ለዛሬ ሁሉም ተከናውኗል", tapMiss: "የዚህ ነጥብ ጊዜ አልፏል", noPlan: "ዛሬ የሚቃኙ ነጥቦች የሉም", pendingSend: "ለመላክ በመጠባበቅ ላይ", upd: "ተዘምኗል {n}",
     scanHint: 'ካሜራውን ወደ ኮዱ ያቅኑ',
     switchEmp: 'ሠራተኛ ቀይር',
     whoOnShift: 'በፈረቃ ላይ ያለው ማነው?',
@@ -103,6 +111,8 @@ const I18N = {
   },
   en: {
     dir: 'ltr', langName: 'English',
+    // המסלול של היום
+    floorN: "floor {n}", routeTitle: "Today's route", doneOf: "{a} of {b}", nowUntil: "Now · until {n}", fromT: "From {n}", againFrom: "Again from {n}", scannedAt: "Scanned {n}", missedT: "Missed", missedN: "Missed: {n}", allDoneNow: "Everything due so far is done", freeScan: "Free scan", backToList: "Back to list", scanningFor: "Scanning:", scanBtn: "Scan", wrongPoint: "You chose \"{a}\" but scanned \"{b}\". The scan was recorded for \"{b}\".", tapLater: "Not yet – you can scan from {n}", tapWait: "Already scanned – again from {n}", tapDone: "All done for this point today", tapMiss: "The time for this point has passed", noPlan: "No points to scan today", pendingSend: "waiting to send", upd: "Updated {n}",
     scanHint: 'Point the camera at the QR code',
     switchEmp: 'Switch employee',
     whoOnShift: 'Who is on shift?',
@@ -128,6 +138,8 @@ const I18N = {
   },
   es: {
     dir: 'ltr', langName: 'Español',
+    // המסלול של היום
+    floorN: "piso {n}", routeTitle: "Ruta de hoy", doneOf: "{a} de {b}", nowUntil: "Ahora · hasta {n}", fromT: "Desde {n}", againFrom: "De nuevo desde {n}", scannedAt: "Escaneado {n}", missedT: "Perdido", missedN: "Perdidos: {n}", allDoneNow: "Todo lo necesario hasta ahora está hecho", freeScan: "Escaneo libre", backToList: "Volver a la lista", scanningFor: "Escaneando:", scanBtn: "Escanear", wrongPoint: "Eligió «{a}» pero escaneó «{b}». El escaneo se registró para «{b}».", tapLater: "Aún no – puede escanear desde {n}", tapWait: "Ya escaneado – de nuevo desde {n}", tapDone: "Todo listo para este punto hoy", tapMiss: "El tiempo para este punto ya pasó", noPlan: "No hay puntos para escanear hoy", pendingSend: "pendiente de envío", upd: "Actualizado {n}",
     scanHint: 'Apunte la cámara al código QR',
     switchEmp: 'Cambiar empleado',
     whoOnShift: '¿Quién está de turno?',
@@ -153,6 +165,8 @@ const I18N = {
   },
   so: {
     dir: 'ltr', langName: 'Soomaali',
+    // המסלול של היום
+    floorN: "dabaqa {n}", routeTitle: "Wadada maanta", doneOf: "{a} / {b}", nowUntil: "Hadda · ilaa {n}", fromT: "Laga bilaabo {n}", againFrom: "Mar kale laga bilaabo {n}", scannedAt: "La sawiray {n}", missedT: "La seegay", missedN: "La seegay: {n}", allDoneNow: "Wax kasta oo loo baahnaa ilaa hadda waa la qabtay", freeScan: "Sawir xor ah", backToList: "Ku noqo liiska", scanningFor: "Waxaan sawireynaa:", scanBtn: "Sawir", wrongPoint: "Waxaad dooratay \"{a}\" laakiin waxaad sawirtay \"{b}\". Sawirka waxaa loo diiwaangeliyay \"{b}\".", tapLater: "Weli waqtigii ma gaarin – waxaad sawiri kartaa laga bilaabo {n}", tapWait: "Horey ayaa loo sawiray – mar kale laga bilaabo {n}", tapDone: "Maanta wax walba waa la dhammeeyay barkan", tapMiss: "Waqtigii barkan wuu dhaafay", noPlan: "Maanta ma jiraan barro la sawiro", pendingSend: "sugaya in la diro", upd: "La cusboonaysiiyay {n}",
     scanHint: 'Kamarada u jeedi koodhka QR',
     switchEmp: 'Beddel shaqaalaha',
     whoOnShift: 'Yaa shaqada ku jira?',
@@ -178,6 +192,8 @@ const I18N = {
   },
   uk: {
     dir: 'ltr', langName: 'Українська',
+    // המסלול של היום
+    floorN: "поверх {n}", routeTitle: "Маршрут на сьогодні", doneOf: "{a} з {b}", nowUntil: "Зараз · до {n}", fromT: "З {n}", againFrom: "Знову можна з {n}", scannedAt: "Відскановано {n}", missedT: "Пропущено", missedN: "Пропущено: {n}", allDoneNow: "Усе, що потрібно на зараз, виконано", freeScan: "Вільне сканування", backToList: "Назад до списку", scanningFor: "Скануємо:", scanBtn: "Сканувати", wrongPoint: "Ви обрали «{a}», але відсканували «{b}». Скан записано на «{b}».", tapLater: "Ще не час – можна сканувати з {n}", tapWait: "Вже відскановано – знову з {n}", tapDone: "На сьогодні все виконано", tapMiss: "Час для цієї точки минув", noPlan: "Сьогодні немає точок для сканування", pendingSend: "чекає надсилання", upd: "Оновлено {n}",
     scanHint: 'Наведіть камеру на QR-код',
     switchEmp: 'Змінити працівника',
     whoOnShift: 'Хто на зміні?',
