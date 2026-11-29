@@ -534,7 +534,7 @@ function feedback(kind, icon, title, sub, status = '', point = null, withActions
   ov.className = 'show ' + kind;
   $('ovIcon').textContent = icon; $('ovTitle').textContent = title;
   $('ovSub').textContent = sub; $('ovStatus').textContent = status;
-  $('ovChips').innerHTML = point ? [[point.team, teamClr(point.team)], [point.site, siteClr(point.site)]]
+  $('ovChips').innerHTML = point ? [[point.team, teamClr(point.team)], [point.site, '#334155']]   // אתר בלי צבע (29.11)
     .filter(c => c[0]).map(c => '<span style="color:' + c[1] + '">' + esc(c[0]) + '</span>').join('') : '';
   $('ovActions').classList.toggle('on', withActions);
   $('ovBar').style.display = 'none';

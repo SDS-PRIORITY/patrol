@@ -390,6 +390,27 @@
   .grid.g2 { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
   .pwbox { margin-top:14px; background:var(--soft); border-radius:10px; padding:10px 12px; }
   .pwbox p { margin:6px 0 0; }
+
+  /* --- דוחות + היסטוריה (שלב 5) --- */
+  .range { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:12px 0 6px; padding:12px 14px; background:var(--soft); border-radius:12px; }
+  .range .rl { font-weight:700; color:var(--navy); } .range .rl2 { color:var(--mut); font-size:14px; margin-inline-start:6px; }
+  .range input[type=date] { width:160px; }
+  .pre { display:flex; gap:6px; flex-wrap:wrap; }
+  .pre button { border:1px solid var(--line); background:var(--card); border-radius:20px; padding:6px 14px; font:inherit; font-size:14px; color:var(--fg); cursor:pointer; }
+  .pre button.on { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+  .xall { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px; padding:14px 16px; border-radius:14px; background:var(--accSoft); color:var(--accInk); }
+  .xall > svg.i { width:30px; height:30px; } .xall b { display:block; font-size:16px; } .xall span { font-size:14px; }
+  .rg { margin-top:6px; } .rg + .rg { margin-top:22px; }
+  .rg h3 { margin:0 0 10px; font-size:16px; color:var(--navy); } .rg h3 .mut { font-weight:400; }
+  .repg { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+  .rc { display:flex; flex-direction:column; gap:6px; border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--card); }
+  .rc b { color:var(--navy); } .rc .mut { flex:1; }
+  .ra { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; } .ra .btn { display:inline-flex; align-items:center; gap:4px; } .ra svg.i { width:15px; height:15px; }
+  #repView .chead h2 { margin:0; }
+  details.hist { padding:12px 20px; }
+  details.hist summary { cursor:pointer; color:var(--mut); list-style:none; font-size:14.5px; }
+  details.hist summary::-webkit-details-marker { display:none; }
+  details.hist[open] summary { margin-bottom:10px; }
 </style>
 </head>
 <body>
@@ -473,6 +494,7 @@
       <details class="hist" id="faultsHist"><summary>תקלות שנסגרו לאחרונה ▾</summary><div id="tblFaultsClosed"></div></details>
     </div>
     <div class="card"><h2 id="scansH">סריקות אחרונות היום</h2><div id="tblScans"></div></div>
+    <details class="card hist" data-hist="home"><summary></summary><div class="histBody" id="hist_home"></div></details>
   </section>
 
   <!-- נקודות -->
@@ -550,6 +572,7 @@
       <div class="hide" id="clrSites"></div>
       <div class="bar" style="margin-top:12px"><button class="btn" id="btnColors">שמור צבעים</button><span class="mut" id="clrMsg"></span></div>
     </details>
+    <details class="card hist" data-hist="points"><summary></summary><div class="histBody" id="hist_points"></div></details>
   </section>
 
 
@@ -570,6 +593,7 @@
       <p class="mut" style="margin-top:-4px">טלפונים שהוכנו מראש ועוד לא הופעלו. אחרי שמקלידים את הקוד בטלפון הוא עובר לרשימה למעלה.</p>
       <div id="tblActs"></div>
     </div>
+  <details class="card hist" data-hist="devices"><summary></summary><div class="histBody" id="hist_devices"></div></details>
   </section>
 
   <!-- מנהלים (מנהל-על) -->
@@ -581,31 +605,36 @@
       <p class="mut">עובד חולה / בחופשה: לכל נקודה שבאחריותו בוחרים "לא נדרש" (ההחמצות מוצדקות אוטומטית) או עובד מגבה מאותו צוות (הנקודה עדיין נדרשת, וההחמצות נזקפות עליו).
         "עובד אחראי" לנקודה נקבע בטופס הנקודה.</p>
       <div id="tblAbs"></div></div>
+  <details class="card hist" data-hist="emps"><summary></summary><div class="histBody" id="hist_emps"></div></details>
   </section>
 
   <section id="tab-reports" class="tab">
-    <div class="rep">
-      <div class="card repMenu" id="repMenu"></div>
-      <div>
-        <div class="card">
-          <div class="bar">
-            <div data-rf="range"><label>מתאריך</label><input type="date" id="rFrom" style="width:160px"></div>
-            <div data-rf="range"><label>עד תאריך</label><input type="date" id="rTo" style="width:160px"></div>
-            <div data-rf="emp"><label>עובד</label><select id="rEmp" style="width:170px"></select></div>
-            <div data-rf="floor"><label>קומה</label><select id="rFloor" style="width:120px"></select></div>
-            <div data-rf="group"><label>קיבוץ לפי</label><select id="rGroup" style="width:140px"></select></div>
-            <div data-rf="days"><label>ימים בלי סריקה</label><input type="number" id="rDays" value="3" min="1" style="width:90px"></div>
-            <div data-rf="min"><label>תקלות לפחות</label><input type="number" id="rMin" value="3" min="2" style="width:90px"></div>
-            <div data-rf="hours"><label>שעות בלי סריקה</label><input type="number" id="rHours" value="24" min="1" style="width:90px"></div>
-            <button class="btn" id="btnRep">הפק דוח</button>
-            <button class="btn sec" id="btnRepPdf">⬇ PDF / הדפסה</button>
-            <button class="btn sec sm" id="btnRepCsv">⬇ Excel</button>
-          </div>
-          <p class="mut" id="repDesc" style="margin:8px 0 0"></p>
-        </div>
-        <div class="rpage" id="rPage"><p class="mut">בחר דוח מהרשימה ולחץ "הפק דוח".</p></div>
-      </div>
+    <div class="card">
+      <div class="chead"><h2>דוחות וייצוא</h2><span style="flex:1"></span><button class="btn sec" id="btnReport">שלח לי דוח שבועי (בדיקה)</button></div>
+      <div class="range"><span class="rl">טווח תאריכים</span><div class="pre" id="rPre" role="group" aria-label="טווח מהיר"></div>
+        <span class="rl2">או בחירה חופשית:</span><input type="date" id="rFrom" aria-label="מתאריך"> עד <input type="date" id="rTo" aria-label="עד תאריך"></div>
+      <div class="xall"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 12l6 6"/><path d="M15 12l-6 6"/></svg>
+        <div><b>ייצוא מלא ל-Excel</b><span>כל הנתונים של הטווח, לפי האתר והצוות שלמעלה · 7 גיליונות מעוצבים</span><span id="exMsg" role="status"></span></div>
+        <span style="flex:1"></span><button class="btn" id="btnExport">⬇ הורד Excel</button></div>
     </div>
+    <div class="card" id="repList"></div>
+    <div class="card hide" id="repView">
+      <div class="chead"><button class="btn sec sm" id="repBack">→ כל הדוחות</button><h2 id="repTitle"></h2></div>
+      <p class="mut" id="repDesc" style="margin:4px 0 10px"></p>
+      <div class="bar">
+        <div data-rf="emp"><label for="rEmp">עובד</label><select id="rEmp" style="width:170px"></select></div>
+        <div data-rf="floor"><label for="rFloor">קומה</label><select id="rFloor" style="width:120px"></select></div>
+        <div data-rf="group"><label for="rGroup">קיבוץ לפי</label><select id="rGroup" style="width:140px"></select></div>
+        <div data-rf="days"><label for="rDays">ימים בלי סריקה</label><input type="number" id="rDays" value="3" min="1" style="width:90px"></div>
+        <div data-rf="min"><label for="rMin">תקלות לפחות</label><input type="number" id="rMin" value="3" min="2" style="width:90px"></div>
+        <div data-rf="hours"><label for="rHours">שעות בלי סריקה</label><input type="number" id="rHours" value="24" min="1" style="width:90px"></div>
+        <button class="btn" id="btnRep">הפק מחדש</button>
+        <button class="btn sec" id="btnRepPdf">⬇ PDF / הדפסה</button>
+        <button class="btn sec" id="btnRepCsv">⬇ Excel</button>
+      </div>
+      <div class="rpage" id="rPage"></div>
+    </div>
+    <details class="card hist" data-hist="reports"><summary>היסטוריית שינויים – דוחות וייצוא ▾</summary><div class="histBody" id="hist_reports"></div></details>
   </section>
 
   <section id="tab-sites" class="tab">
@@ -613,6 +642,7 @@
       <p class="mut">הקוד הקצר מופיע על התוויות. השם המלא מופיע במסכי המנהל ובדוח. לאתרים אין צבע – הצבעים במסכים שמורים לצוותים ולמצבים. שינוי קוד מתעדכן אוטומטית בכל הנקודות, הטלפונים, המנהלים והעובדים.
         אתר שכבר לא בשימוש: "ערוך" ← לבטל "פעיל" (ההיסטוריה נשמרת).</p>
       <div id="tblSites"></div></div>
+  <details class="card hist" data-hist="sites"><summary></summary><div class="histBody" id="hist_sites"></div></details>
   </section>
 
   <section id="tab-managers" class="tab">
@@ -641,33 +671,10 @@
         <button class="btn sec" id="btnMgrPw">איפוס סיסמה</button>
         <button class="btn sec" id="btnMgrNew">ביטול</button><span class="mut" id="mgrMsg" role="status"></span></div>
     </div></div>
+  <details class="card hist" data-hist="managers"><summary></summary><div class="histBody" id="hist_managers"></div></details>
   </section>
 
-  <!-- יומן שינויים -->
-  <section id="tab-audit" class="tab">
-    <div class="card"><h2>יומן שינויים</h2>
-      <p class="mut">כל שינוי שנעשה במסך המנהל ובאישור טלפונים: מי, מתי, מה היה לפני ומה אחרי. היומן נשמר גם בלשונית "יומן שינויים" בגיליון.</p>
-      <div class="bar"><div><label>מתאריך</label><input type="date" id="auFrom" style="width:170px"></div>
-        <div><label>עד תאריך</label><input type="date" id="auTo" style="width:170px"></div>
-        <button class="btn sec sm" id="auClear">כל התאריכים</button></div>
-      <div id="tblAudit" class="audit"></div></div>
-  </section>
 
-  <!-- ייצוא -->
-  <section id="tab-export" class="tab">
-    <div class="card">
-      <h2>ייצוא ל-Excel</h2>
-      <div class="bar">
-        <div><label>מתאריך</label><input type="date" id="exFrom"></div>
-        <div><label>עד תאריך</label><input type="date" id="exTo"></div>
-        <button class="btn" id="btnExport">⬇ הורד Excel</button>
-        <button class="btn sec" id="btnReport">שלח לי דוח שבועי (בדיקה)</button>
-        <span class="mut" id="exMsg"></span>
-      </div>
-      <p class="mut">קובץ Excel מעוצב אחד, כמו בדוח השבועי, לפי האתר והצוות שבחרת למעלה. בקובץ 7 גיליונות: סיכום · לפי עובד · הוחמצו · מוצדקות · תקלות · כל הסריקות · חשודות.<br>
-        טיפ: בכל טבלה במערכת יש גם כפתור "⬇ Excel" שמוריד בדיוק את מה שמוצג בה.</p>
-    </div>
-  </section>
 </main>
 </div>
 </div>
@@ -926,8 +933,7 @@ const SCREENS = {
   devices:  { g: 'org',     secs: ['devices'], scope: true, t: 'טלפונים' },
   managers: { g: 'org',     secs: ['managers'], super: true, t: 'מנהלים' },
   sites:    { g: 'org',     secs: ['sites'], super: true, t: 'אתרים' },
-  reports:  { g: 'reports', secs: ['export', 'reports'], scope: true },
-  audit:    { g: 'reports', secs: ['audit'], t: 'יומן שינויים' }      // זמני – בשלב 5 עובר להיסטוריה בכל דף
+  reports:  { g: 'reports', secs: ['reports'], scope: true }
 };
 const GROUPS = [['home', 'בית', 'home', 'home'], ['points', 'נקודות', 'pin', 'points'], ['org', 'ארגון', 'users', 'emps'], ['reports', 'דוחות', 'chart', 'reports']];
 let curScreen = 'home';
@@ -959,7 +965,6 @@ async function go(scr) {
   if (has('sites')) { if (data) renderSites(); loadData().then(renderSites); }
   if (has('reports')) initReports();
   if (has('managers')) loadManagers();
-  if (has('audit')) loadAudit();
   if (scr === 'route') openRoute();
   if (scr === 'points' && PT.pick) { PT.pick = false; renderPoints(); }
   if (scr === 'qr') { PT.pick = true; PT.moving = ''; renderPoints(); }
@@ -1031,7 +1036,8 @@ function colorOf(map, name) {   // זהה ל-colorOf_ בשרת
 const teamClr = (t) => colorOf((data && data.colors.teams) || {}, t);
 const siteClr = (s) => colorOf((data && data.colors.sites) || {}, s);
 const chip = (txt, hex) => txt ? '<span class="chip" style="background:' + hex + '">' + esc(txt) + '</span>' : '';
-const teamChip = (t) => chip(t, teamClr(t));
+// במסכים: חשמל צהוב-זהב, ניקיון כחול-ים (התוויות משתמשות בצבעים שלהן – teamClr)
+const teamChip = (t) => t ? '<span class="chip" style="background:' + teamScr(t) + ';color:' + teamScrInk(t) + '">' + esc(t) + '</span>' : '';
 const siteName = (code) => { const x = ((data && data.sitesInfo) || []).find(i => i.code === code); return x && x.name ? x.name : ''; };
 const siteLabel = (code) => code + (siteName(code) ? ' · ' + siteName(code) : '');
 // אתרים בלי צבע: תגית ניטרלית (הצבע שמור לצוותים ולמצבים)
@@ -2029,25 +2035,61 @@ const REP = [
             ['dev', 'תקינות טלפונים', 'טלפונים שלא שלחו סריקה זמן רב (נכון לעכשיו).', ['hours', 'group']]]]
 ];
 const REP_ALL = REP.flatMap(g => g[1]);
+// במסך: 3 קבוצות (הדוחות עצמם לא השתנו)
+const REP_GROUPS = [['סיורים ומגמות', 'מה בוצע, מה הוחמץ ואיך זה משתנה', ['sum', 'scanned', 'pct', 'trend', 'heat']],
+  ['תקלות', 'מה דווח ותוך כמה זמן טופל', ['fsum', 'ftime', 'frep']],
+  ['עובדים ובקרה', 'ביצועי עובדים, היעדרויות, סריקות חשודות וטלפונים', ['emp', 'abs', 'sus', 'neg', 'dev']]];
+const RPRE = [['today', 'היום'], ['tw', 'השבוע'], ['lw', 'השבוע שעבר'], ['tm', 'החודש'], ['lm', 'החודש הקודם']];
+let rPreCur = 'lw';
+function presetRange(k) {
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const t = new Date((data.today || iso(new Date())) + 'T12:00:00'), a = new Date(t), b = new Date(t);
+  if (k === 'tw') a.setDate(t.getDate() - t.getDay());
+  if (k === 'lw') { a.setDate(t.getDate() - t.getDay() - 7); b.setDate(t.getDate() - t.getDay() - 1); }
+  if (k === 'tm') a.setDate(1);
+  if (k === 'lm') { a.setMonth(t.getMonth() - 1, 1); b.setDate(0); }
+  return [iso(a), iso(b)];
+}
+function drawPresets() {
+  $('rPre').innerHTML = RPRE.map(x => '<button data-pre="' + x[0] + '" class="' + (rPreCur === x[0] ? 'on' : '') + '" aria-pressed="' + (rPreCur === x[0]) + '">' + x[1] + '</button>').join('');
+  $('rPre').querySelectorAll('[data-pre]').forEach(bt => bt.onclick = () => { rPreCur = bt.dataset.pre; const r = presetRange(rPreCur);
+    $('rFrom').value = r[0]; $('rTo').value = r[1]; drawPresets(); rangeChanged(); });
+}
+function rangeChanged() { if (!$('repView').classList.contains('hide')) runReport(); }
+$('rFrom').onchange = $('rTo').onchange = () => { rPreCur = ''; drawPresets(); rangeChanged(); };
+function drawRepList() {
+  const ic = { list: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' };
+  const sv = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ic[n] + '</svg>';
+  $('repList').innerHTML = REP_GROUPS.map(g => '<section class="rg"><h3>' + g[0] + ' <span class="mut">· ' + g[1] + '</span></h3><div class="repg">' +
+    g[2].map(k => { const r = REP_ALL.find(x => x[0] === k); return '<div class="rc"><b>' + esc(r[1]) + '</b><span class="mut">' + esc(r[2]) + '</span>' +
+      '<div class="ra"><button class="btn sec sm" data-rv="' + k + '">' + sv('list') + ' הצג</button><button class="btn sec sm" data-rpdf="' + k + '">' + sv('file') + ' PDF</button>' +
+      '<button class="btn sec sm" data-rcsv="' + k + '">⬇ Excel</button></div></div>'; }).join('') + '</div></section>').join('');
+  const open = async (k, then) => { await openReport(k); if (then && repData) $(then).click(); };
+  $('repList').querySelectorAll('[data-rv]').forEach(bt => bt.onclick = () => open(bt.dataset.rv));
+  $('repList').querySelectorAll('[data-rpdf]').forEach(bt => bt.onclick = () => open(bt.dataset.rpdf, 'btnRepPdf'));
+  $('repList').querySelectorAll('[data-rcsv]').forEach(bt => bt.onclick = () => open(bt.dataset.rcsv, 'btnRepCsv'));
+}
+async function openReport(k) {
+  repCur = k; repData = null; $('rGroup').value = '';
+  $('repList').classList.add('hide'); $('repView').classList.remove('hide');
+  drawRepMenu(); await runReport();
+}
+$('repBack').onclick = () => { $('repView').classList.add('hide'); $('repList').classList.remove('hide'); repData = null; };
 let repCur = 'sum', repData = null, repReady = false;
 function initReports() {
   if (!repReady) {
     repReady = true;
-    $('rTo').value = data.today;
-    const d = new Date(data.today + 'T00:00:00'); d.setDate(d.getDate() - 6);
-    $('rFrom').value = d.toISOString().slice(0, 10);
+    const r = presetRange(rPreCur); $('rFrom').value = r[0]; $('rTo').value = r[1];
   }
+  drawPresets(); drawRepList();
   $('rEmp').innerHTML = '<option value="">כל העובדים</option>' + data.employees.filter(e => e['שם']).map(e => '<option value="' + esc(e['שם']) + '">' + esc(e['שם']) + '</option>').join('');
   const floors = [...new Set(data.points.map(p => String(p['קומה'] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he', { numeric: true }));
   $('rFloor').innerHTML = '<option value="">כל הקומות</option>' + floors.map(f => '<option>' + esc(f) + '</option>').join('');
-  drawRepMenu();
-  if (!repData) runReport();
 }
 function drawRepMenu() {
-  $('repMenu').innerHTML = REP.map(g => '<div class="grp">' + g[0] + '</div>' + g[1].map(r => '<button data-r="' + r[0] + '" class="' + (r[0] === repCur ? 'on' : '') + '">' + r[1] + '</button>').join('')).join('');
-  document.querySelectorAll('#repMenu [data-r]').forEach(b => b.onclick = () => { repCur = b.dataset.r; repData = null; drawRepMenu(); runReport(); });
   const r = REP_ALL.find(x => x[0] === repCur);
-  $('repDesc').textContent = r[2];
+  $('repTitle').textContent = r[1]; $('repDesc').textContent = r[2];
   document.querySelectorAll('[data-rf]').forEach(el => el.classList.toggle('hide', r[3].indexOf(el.dataset.rf) < 0));
 }
 async function runReport() {
@@ -2364,26 +2406,41 @@ $('btnMgrSave').onclick = async () => {
   } catch (e) { $('mgrMsg').textContent = e.message; }
 };
 
-/* ---------- יומן שינויים ---------- */
-let auditRows = [];
-async function loadAudit() {
-  try { auditRows = (await api('admin.audit', { limit: 2000 })).rows; } catch (e) { $('tblAudit').innerHTML = '<tr><td>' + esc(e.message) + '</td></tr>'; return; }
-  renderAudit();
+/* ---------- היסטוריית שינויים: בתחתית כל דף, רק מה ששייך אליו ---------- */
+const HIST = {
+  home: ['תקלות והצדקות', /תקלה|הצדק|החמצה/],
+  points: ['נקודות ומסלולים', /נקודה|נקודות|מסלול|צבעים|מפה/],
+  emps: ['עובדים והיעדרויות', /עובד|היעדרות/],
+  devices: ['טלפונים', /טלפון|קוד הפעלה|מכשיר/],
+  managers: ['מנהלים', /מנהל|חשבון/],
+  sites: ['אתרים', /אתר/],
+  reports: ['דוחות וייצוא', /ייצוא|דוח/]
+};
+let auditRows = null, auditAt = 0;
+async function loadAudit(force) {
+  if (!force && auditRows && Date.now() - auditAt < 60000) return auditRows;
+  auditRows = (await api('admin.audit', { limit: 2000 })).rows; auditAt = Date.now(); return auditRows;
 }
-function renderAudit() {
-  const f = $('auFrom').value, t = $('auTo').value;
-  const rows = auditRows.filter(r => (!f || r.time.slice(0, 10) >= f) && (!t || r.time.slice(0, 10) <= t));
-  xt('tblAudit', { file: 'יומן שינויים', rows: rows, empty: 'אין רשומות',
-    cols: [
-      { k: 'time', t: 'זמן', v: r => r.time, nf: true },
-      { k: 'who', t: 'מנהל', v: r => r.who },
-      { k: 'action', t: 'פעולה', v: r => r.action, h: r => '<b>' + esc(r.action) + '</b>' },
-      { k: 'item', t: 'פריט', v: r => r.item, nf: true },
-      { k: 'before', t: 'לפני', v: r => r.before, nf: true, h: r => '<span class="mut">' + esc(r.before) + '</span>' },
-      { k: 'after', t: 'אחרי', v: r => r.after, nf: true }] });
+async function renderHist(det) {
+  const area = det.dataset.hist, body = det.querySelector('.histBody');
+  body.innerHTML = '<p class="mut">טוען…</p>';
+  try {
+    const rows = (await loadAudit()).filter(r => HIST[area][1].test(String(r.action)));
+    xt(body.id, { file: 'היסטוריה - ' + HIST[area][0], rows, empty: 'עוד אין שינויים בדף הזה',
+      cols: [
+        { k: 'time', t: 'זמן', v: r => r.time, nf: true },
+        { k: 'who', t: 'מנהל', v: r => r.who },
+        { k: 'action', t: 'פעולה', v: r => r.action, h: r => '<b>' + esc(r.action) + '</b>' },
+        { k: 'item', t: 'פריט', v: r => r.item, nf: true },
+        { k: 'before', t: 'לפני', v: r => r.before, nf: true, h: r => '<span class="mut">' + esc(r.before) + '</span>' },
+        { k: 'after', t: 'אחרי', v: r => r.after, nf: true }] });
+    body.classList.add('audit');
+  } catch (e) { body.innerHTML = '<p class="mut">שגיאה: ' + esc(e.message) + '</p>'; }
 }
-$('auFrom').onchange = $('auTo').onchange = renderAudit;
-$('auClear').onclick = () => { $('auFrom').value = ''; $('auTo').value = ''; renderAudit(); };
+document.querySelectorAll('details[data-hist]').forEach(d => {
+  d.querySelector('summary').textContent = 'היסטוריית שינויים – ' + HIST[d.dataset.hist][0] + ' ▾';
+  d.addEventListener('toggle', () => { if (d.open) renderHist(d); });
+});
 
 /* ---------- החשבון שלי ---------- */
 $('btnAccount').onclick = async () => {
@@ -2503,21 +2560,16 @@ async function downloadPng(id) {
 }
 
 /* ---------- ייצוא ---------- */
-(function initDates() {
-  const t = new Date(), f = new Date(); f.setDate(t.getDate() - 7);
-  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  $('exFrom').value = iso(f); $('exTo').value = iso(t);
-})();
 $('btnExport').onclick = async () => {
-  $('exMsg').textContent = 'מכין קובץ… (זה יכול לקחת עד דקה)'; $('btnExport').disabled = true;
+  $('exMsg').textContent = ' · מכין קובץ… (זה יכול לקחת עד דקה)'; $('btnExport').disabled = true;
   try {
-    const r = await api('admin.exportXlsx', { from: $('exFrom').value, to: $('exTo').value, site: scope.site, team: scope.team });
+    const r = await api('admin.exportXlsx', { from: $('rFrom').value, to: $('rTo').value, site: scope.site, team: scope.team });
     const bin = atob(r.b64), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = r.name; a.click();
-    $('exMsg').textContent = 'ירד ✓ · עמידה בתקופה: ' + r.compliance + '%';
+    $('exMsg').textContent = ' · ירד ✓ · עמידה בתקופה: ' + r.compliance + '%';
   } catch (e) { $('exMsg').textContent = e.message; }
   $('btnExport').disabled = false;
 };
