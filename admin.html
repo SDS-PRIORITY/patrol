@@ -216,8 +216,15 @@
       <div class="mut" id="dashTime"></div><div style="flex:1"></div>
       <button class="btn sec sm" id="btnRefresh">רענן</button>
       <button class="btn sec sm" id="btnReport">שלח לי דוח שבועי (בדיקה)</button></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="card"><h2 id="dashH">מצב הנקודות היום</h2>
+    <div class="kpis hide" id="kpis"></div>
+    <div class="card" id="pieCard"><h2 style="margin-bottom:4px">תמונת מצב</h2>
+      <p class="mut" style="margin-top:0">סיורים שחלון הזמן שלהם כבר נסגר. לחיצה על חלק אדום פותחת את הפירוט.</p>
+      <div id="pies" style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:flex-start"></div>
+      <div class="bar" style="margin-top:14px;gap:8px">
+        <button class="btn sec" id="btnDetail">פירוט לפי נקודה ▾</button>
+        <button class="btn sec" id="btnKpis">נתונים נוספים ▾</button></div>
+    </div>
+    <div class="card hide" id="detailCard"><h2 id="dashH">מצב הנקודות היום</h2>
       <p class="mut">נספרים רק סיורים שחלון הזמן שלהם כבר נסגר. ירוק = הכול בוצע בטווח, אדום = יש סיורים שהוחמצו. לחיצה על מספר ההחמצות מציגה מתי, ומאפשרת לסמן החמצה כ"מוצדקת". אפשר לבחור תאריך קודם למעלה.</p>
       <div id="tblToday"></div>
       <div class="bar hide" id="bulkBar" style="margin-top:12px;background:#f6f8fb;border-radius:10px;padding:10px">
@@ -1025,6 +1032,44 @@ async function loadToday(pre) {
   } catch (e) { $('dashTime').textContent = 'שגיאה: ' + e.message; }
   if ($('tab-dash').classList.contains('on') && dashIsToday) dashTimer = setTimeout(loadToday, 30000);
 }
+/* עוגה (דונאט) ב-SVG – בלי ספריות */
+function donut(parts, size, center, sub) {
+  const tot = parts.reduce((a, p) => a + p.v, 0), r = size / 2 - size * .08 - 2, C = 2 * Math.PI * r;
+  let off = 0, segs = '';
+  if (!tot) segs = '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#e6eaf2" stroke-width="' + (size * .16) + '"/>';
+  parts.forEach(p => { if (!p.v) return; const len = p.v / tot * C;
+    segs += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + p.c + '" stroke-width="' + (size * .16) +
+      '" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"' +
+      (p.k ? ' data-slice="' + p.k + '" style="cursor:pointer"' : '') + '><title>' + esc(p.t) + ': ' + p.v + '</title></circle>'; off += len; });
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' + segs +
+    '<text x="50%" y="' + (sub ? '47%' : '53%') + '" text-anchor="middle" dominant-baseline="middle" font-size="' + size * .2 + '" font-weight="800" fill="#0D1855">' + center + '</text>' +
+    (sub ? '<text x="50%" y="64%" text-anchor="middle" font-size="' + Math.max(11, size * .075) + '" fill="#6b7489">' + esc(sub) + '</text>' : '') + '</svg>';
+}
+const PIE = { on: '#16a34a', missed: '#dc2626', excused: '#94a3b8' };
+function renderPies(pts) {
+  const agg = (list) => list.reduce((a, p) => { a.on += p.on; a.missed += p.missed; a.excused += p.excused; a.required += p.required; return a; }, { on: 0, missed: 0, excused: 0, required: 0 });
+  const parts = (a) => [{ v: a.on, c: PIE.on, t: 'בוצעו בזמן' }, { v: a.missed, c: PIE.missed, t: 'הוחמצו', k: 'missed' }, { v: a.excused, c: PIE.excused, t: 'מוצדקות' }];
+  const pc = (a) => a.required ? Math.round(a.on / a.required * 100) + '%' : '—';
+  const all = agg(pts);
+  const legend = '<div style="display:flex;flex-direction:column;gap:10px;font-size:15px">' +
+    [['בוצעו בזמן', all.on, PIE.on], ['הוחמצו', all.missed, PIE.missed], ['מוצדקות', all.excused, PIE.excused]]
+      .map(l => '<div><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:' + l[2] + ';vertical-align:-2px;margin-inline-end:8px"></span>' + l[0] + ' <b style="font-size:18px;margin-inline-start:6px">' + l[1] + '</b></div>').join('') + '</div>';
+  const group = (key, title, chip) => {
+    const ks = [...new Set(pts.map(p => p[key]).filter(Boolean))];
+    if (ks.length < 2 && key === 'site') return '';
+    return '<div><div class="mut" style="margin-bottom:6px">' + title + '</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + ks.map(k => { const a = agg(pts.filter(p => p[key] === k));
+      return '<div style="text-align:center">' + donut(parts(a), 118, pc(a)) + '<div style="margin-top:4px">' + chip(k) + '</div><div class="mut" style="font-size:12px">' + a.missed + ' הוחמצו</div></div>'; }).join('') + '</div></div>';
+  };
+  $('pies').innerHTML = '<div style="display:flex;align-items:center;gap:22px">' + donut(parts(all), 210, pc(all), 'עמידה בלו"ז') + legend + '</div>' +
+    '<div style="width:1px;align-self:stretch;background:var(--line)"></div>' + group('team', 'לפי צוות', teamChip) + group('site', 'לפי אתר', siteChip);
+  document.querySelectorAll('#pies [data-slice=missed]').forEach(el => el.onclick = () => { showDetail(true); $('detailCard').scrollIntoView({ behavior: 'smooth' }); });
+}
+/* הטבלה והכרטיסים סגורים כברירת מחדל – נפתחים רק כשרוצים */
+function showDetail(on) { $('detailCard').classList.toggle('hide', !on); $('btnDetail').textContent = on ? 'הסתר פירוט ▴' : 'פירוט לפי נקודה ▾'; }
+$('btnDetail').onclick = () => showDetail($('detailCard').classList.contains('hide'));
+$('btnKpis').onclick = () => { const h = $('kpis').classList.toggle('hide'); $('btnKpis').textContent = h ? 'נתונים נוספים ▾' : 'הסתר נתונים ▴';
+  if (!h) $('kpis').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+
 function renderToday() {
   const t = lastToday; if (!t) return;
   const pts = t.points.filter(p => inScope(p.site, p.team));
@@ -1035,6 +1080,7 @@ function renderToday() {
   $('kpis').innerHTML = [[t.isToday ? 'עמידה היום' : 'עמידה ביום הזה', pct], ['בוצעו בזמן', sum.on], ['הוחמצו', sum.missed], ['מוצדקות', sum.excused],
     ['תקלות פתוחות', t.openFaults || 0], ['חשודות', sum.suspect], ['סריקות', scans.length]]
     .map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('');
+  renderPies(pts);
   xt('tblToday', { file: 'מצב נקודות ' + t.date, rows: pts, empty: 'אין נקודות באתר/צוות שבחרת',
     rc: p => p.missed ? 'row-err' : p.required ? 'row-ok' : '',
     cols: [
