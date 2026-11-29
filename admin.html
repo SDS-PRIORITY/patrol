@@ -1040,16 +1040,21 @@ function donut(parts, size, center, sub) {
   parts.forEach(p => { if (!p.v) return; const len = p.v / tot * C;
     segs += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + p.c + '" stroke-width="' + (size * .16) +
       '" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"' +
-      (p.k ? ' data-slice="' + p.k + '" style="cursor:pointer"' : '') + '><title>' + esc(p.t) + ': ' + p.v + '</title></circle>'; off += len; });
-  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' + segs +
+      (p.k ? ' data-slice="' + p.k + '" style="cursor:pointer"' : '') + '><title>' + esc(p.t) + ': ' + p.v + '</title></circle>';
+    { const mid = (off + len / 2) / C * 2 * Math.PI - Math.PI / 2, big = p.v / tot >= .07;
+      const rr = big ? r : r + size * .08 + Math.max(9, size * .06);   // חלק צר: המספר יוצא החוצה, בצבע של החלק
+      segs += '<text x="' + (size / 2 + rr * Math.cos(mid)) + '" y="' + (size / 2 + rr * Math.sin(mid)) + '" text-anchor="middle" dominant-baseline="central" font-size="' + Math.max(11, size * .075) +
+        '" font-weight="800" fill="' + (big ? (PIE.txt || '#fff') : p.c) + '" style="pointer-events:none">' + p.v + '</text>'; }
+    off += len; });
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="overflow:visible;margin:14px">' + segs +
     '<text x="50%" y="' + (sub ? '47%' : '53%') + '" text-anchor="middle" dominant-baseline="middle" font-size="' + size * .2 + '" font-weight="800" fill="#0D1855">' + center + '</text>' +
     (sub ? '<text x="50%" y="64%" text-anchor="middle" font-size="' + Math.max(11, size * .075) + '" fill="#6b7489">' + esc(sub) + '</text>' : '') + '</svg>';
 }
-const PIE = { on: '#16a34a', missed: '#dc2626', excused: '#94a3b8' };
+const PIE = { on: '#5BB98C', missed: '#E8806E', excused: '#B9C3D3', txt: '#fff' };   // צבעים רכים: ירוק מרווה, קורל, אפור-כחלחל
 function renderPies(pts) {
   const agg = (list) => list.reduce((a, p) => { a.on += p.on; a.missed += p.missed; a.excused += p.excused; a.required += p.required; return a; }, { on: 0, missed: 0, excused: 0, required: 0 });
   const parts = (a) => [{ v: a.on, c: PIE.on, t: 'בוצעו בזמן' }, { v: a.missed, c: PIE.missed, t: 'הוחמצו', k: 'missed' }, { v: a.excused, c: PIE.excused, t: 'מוצדקות' }];
-  const pc = (a) => a.required ? Math.round(a.on / a.required * 100) + '%' : '—';
+  const pc = (a) => a.required ? String(a.required) : '—';               // באמצע: סה"כ סיורים (בלי אחוזים)
   const all = agg(pts);
   const legend = '<div style="display:flex;flex-direction:column;gap:10px;font-size:15px">' +
     [['בוצעו בזמן', all.on, PIE.on], ['הוחמצו', all.missed, PIE.missed], ['מוצדקות', all.excused, PIE.excused]]
@@ -1060,7 +1065,7 @@ function renderPies(pts) {
     return '<div><div class="mut" style="margin-bottom:6px">' + title + '</div><div style="display:flex;gap:18px;flex-wrap:wrap">' + ks.map(k => { const a = agg(pts.filter(p => p[key] === k));
       return '<div style="text-align:center">' + donut(parts(a), 118, pc(a)) + '<div style="margin-top:4px">' + chip(k) + '</div><div class="mut" style="font-size:12px">' + a.missed + ' הוחמצו</div></div>'; }).join('') + '</div></div>';
   };
-  $('pies').innerHTML = '<div style="display:flex;align-items:center;gap:22px">' + donut(parts(all), 210, pc(all), 'עמידה בלו"ז') + legend + '</div>' +
+  $('pies').innerHTML = '<div style="display:flex;align-items:center;gap:22px">' + donut(parts(all), 210, pc(all), 'סה"כ סיורים') + legend + '</div>' +
     '<div style="width:1px;align-self:stretch;background:var(--line)"></div>' + group('team', 'לפי צוות', teamChip) + group('site', 'לפי אתר', siteChip);
   document.querySelectorAll('#pies [data-slice=missed]').forEach(el => el.onclick = () => { showDetail(true); $('detailCard').scrollIntoView({ behavior: 'smooth' }); });
 }
@@ -1076,8 +1081,7 @@ function renderToday() {
   const scans = t.scans.filter(x => inScope(x.site, x.team));
   const sum = pts.reduce((a, p) => { ['required', 'on', 'missed', 'excused', 'suspect'].forEach(k => a[k] += p[k]); return a; },
     { required: 0, on: 0, missed: 0, excused: 0, suspect: 0 });
-  const pct = sum.required ? Math.round(sum.on / sum.required * 100) + '%' : '—';
-  $('kpis').innerHTML = [[t.isToday ? 'עמידה היום' : 'עמידה ביום הזה', pct], ['בוצעו בזמן', sum.on], ['הוחמצו', sum.missed], ['מוצדקות', sum.excused],
+  $('kpis').innerHTML = [['בוצעו בזמן', sum.on], ['הוחמצו', sum.missed], ['מוצדקות', sum.excused],
     ['תקלות פתוחות', t.openFaults || 0], ['חשודות', sum.suspect], ['סריקות', scans.length]]
     .map(k => '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>').join('');
   renderPies(pts);
