@@ -12,17 +12,13 @@
           --ok:#e3f6e8; --okT:#166534; --warn:#fff4d6; --warnT:#92400e; --err:#fde2e2; --errT:#991b1b; --sus:#f1e6fb; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; font-size:15px; }
-  header { background:var(--acc); color:#fff; padding:12px 18px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; }
-  nav button { background:none; border:0; color:#cbd5e1; font:inherit; padding:8px 10px; border-radius:8px; cursor:pointer; }
-  nav button.on { background:rgba(255,255,255,.15); color:#fff; }
-  main { padding:18px; max-width:1200px; margin:auto; }
+  main { padding:14px 24px 48px; max-width:1320px; margin:0 auto; }
   .tab { display:none; } .tab.on { display:block; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
   h2 { font-size:18px; margin:0 0 12px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { padding:8px; border-bottom:1px solid var(--line); text-align:start; vertical-align:top; }
-  th { color:var(--mut); font-weight:600; background:#fafbfd; }
+  th { color:var(--mut); font-weight:600; background:var(--th); }
   .row-ok { background:var(--ok); } .row-warn { background:var(--warn); } .row-err { background:var(--err); }
   .pill { display:inline-block; padding:2px 8px; border-radius:20px; font-size:12px; font-weight:600; }
   .p-ok { background:var(--ok); color:var(--okT); } .p-warn { background:var(--warn); color:var(--warnT); }
@@ -32,15 +28,14 @@
   .kpi b { display:block; font-size:26px; }
   .kpi span { color:var(--mut); font-size:13px; }
   label { display:block; font-size:13px; color:var(--mut); margin-bottom:4px; }
-  input, select, textarea { font:inherit; width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  input, select, textarea { font:inherit; width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--inBg); color:var(--fg); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
   .btn { background:var(--acc); color:#fff; border:0; border-radius:8px; padding:10px 16px; font:inherit; cursor:pointer; }
-  .btn.sec { background:#e8edf5; color:var(--acc); }
+  .btn.sec { background:var(--accSoft); color:var(--accInk); }
   .btn.sm { padding:5px 10px; font-size:13px; }
   .bar { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:12px; }
   .mut { color:var(--mut); font-size:13px; }
   .hide { display:none !important; }
-  #login { max-width:360px; margin:12vh auto; }
   .chk { width:auto; margin-inline-end:6px; }
   .days label { display:inline-flex; align-items:center; margin-inline-end:10px; color:var(--fg); font-size:14px; }
   /* תוויות QR */
@@ -51,8 +46,8 @@
   .colors input[type=color] { width:38px; height:28px; padding:0; border:0; background:none; }
   .badge { display:inline-block; min-width:18px; padding:0 6px; margin-inline-start:6px; border-radius:10px; background:#f59e0b; color:#1c1917; font-size:12px; font-weight:800; line-height:18px; text-align:center; }
   .badge:empty { display:none; }
-  .row-ex { background:#f1f3f6; color:var(--mut); }
-  .linkbtn { background:none; border:0; padding:0; font:inherit; color:#1d4ed8; cursor:pointer; text-decoration:underline; }
+  .row-ex { background:var(--soft); color:var(--mut); }
+  .linkbtn { background:none; border:0; padding:0; font:inherit; color:var(--link); cursor:pointer; text-decoration:underline; }
   .row-err .linkbtn { color:var(--errT); font-weight:700; }
   .fault { border:1px solid #f0c89a; border-inline-start:6px solid #f59e0b; border-radius:10px; padding:12px 14px; margin-bottom:12px; background:#fffaf0; }
   .fault .tr { font-size:16px; margin:8px 0 4px; }
@@ -62,7 +57,7 @@
   /* חלון קופץ בתוך הדף (במקום alert/confirm) */
   #modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
   #modal.on { display:flex; }
-  #modal .box { background:#fff; border-radius:14px; padding:18px; width:100%; max-width:560px; max-height:85vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  #modal .box { background:var(--card); color:var(--fg); border-radius:14px; padding:18px; width:100%; max-width:560px; max-height:85vh; overflow:auto; box-shadow:0 20px 50px rgba(0,0,0,.25); }
   #modal h3 { margin:0 0 10px; font-size:17px; }
   #modal .acts { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
   .mlist div { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
@@ -74,9 +69,9 @@
   .xt th { cursor:pointer; user-select:none; white-space:nowrap; }
   .xt th.ns { cursor:default; }
   .xt th .ar { color:#2563eb; margin-inline-start:3px; font-size:11px; }
-  .xt th .fb { margin-inline-start:5px; border:1px solid #c9d2df; background:#fff; color:var(--mut); border-radius:5px; font-size:10px; line-height:14px; padding:0 4px; cursor:pointer; }
+  .xt th .fb { margin-inline-start:5px; border:1px solid var(--line); background:var(--inBg); color:var(--mut); border-radius:5px; font-size:10px; line-height:14px; padding:0 4px; cursor:pointer; }
   .xt th .fb.act { background:#2563eb; color:#fff; border-color:#2563eb; }
-  .xt-dd { position:fixed; z-index:60; background:#fff; border:1px solid #c9d2df; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.18); padding:10px; width:240px; font-size:14px; }
+  .xt-dd { position:fixed; z-index:60; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.18); padding:10px; width:240px; font-size:14px; }
   .xt-dd .ops { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:6px; font-size:13px; }
   .xt-dd .ops a { color:#1d4ed8; cursor:pointer; }
   .xt-dd .vals { max-height:260px; overflow:auto; }
@@ -84,20 +79,20 @@
   .xt-dd input[type=text] { margin-bottom:6px; padding:6px 8px; }
   .xt-dd .acts { display:flex; justify-content:flex-end; gap:6px; margin-top:8px; }
   /* סינון אתר/צוות למעלה */
-  .scope { display:flex; gap:10px; align-items:center; flex-wrap:wrap; max-width:1200px; margin:14px auto -4px; padding:0 18px; }
+  .scope { display:flex; gap:10px; align-items:center; flex-wrap:wrap; max-width:1320px; margin:0 auto; padding:18px 24px 0; }
   .scope label { display:inline; margin:0 4px 0 0; font-size:14px; color:var(--mut); }
   .scope select { width:auto; min-width:150px; padding:6px 8px; }
   .scope .on { background:#fff4d6; border-color:#f0c36a; }
   /* ===== טופס תזמון בקוביות ===== */
-  .sched { margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:14px; background:#fbfcfe; }
+  .sched { margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--soft); }
   .sched > label, .sched .lab { display:block; font-size:13px; color:var(--mut); margin:12px 0 6px; }
   .modes { display:flex; gap:10px; flex-wrap:wrap; }
-  .mode { flex:1; min-width:150px; border:1px solid #c9d2df; background:#fff; border-radius:12px; padding:12px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; color:var(--fg); }
+  .mode { flex:1; min-width:150px; border:1px solid var(--line); background:var(--inBg); border-radius:12px; padding:12px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; color:var(--fg); }
   .mode.on { border:2px solid #2563eb; background:#eff5ff; color:#1d4ed8; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .cb { border:1px solid #c9d2df; background:#fff; border-radius:8px; padding:7px 10px; min-width:44px; font:inherit; font-size:14px; cursor:pointer; color:var(--fg); }
+  .cb { border:1px solid var(--line); background:var(--inBg); border-radius:8px; padding:7px 10px; min-width:44px; font:inherit; font-size:14px; cursor:pointer; color:var(--fg); }
   .cb.on { background:#2563eb; border-color:#2563eb; color:#fff; font-weight:700; }
-  .cb.q { background:#eef2f8; }
+  .cb.q { background:var(--soft); }
   .hours .cb { min-width:48px; }
   .schedSum { margin-top:14px; background:var(--ok); color:var(--okT); border-radius:8px; padding:10px 12px; font-size:15px; }
   .schedSum.bad { background:var(--warn); color:var(--warnT); }
@@ -128,9 +123,6 @@
     padding:0 calc(3mm*var(--k)); font-size:calc(4.2mm*var(--k)); font-weight:700; flex:none; }
   .printTip { background:#eef6ff; border:1px solid #bcd6f5; color:#1e3a5f; border-radius:8px; padding:8px 12px; font-size:13px; margin:8px 0 12px; }
   .ro { display:inline-block; background:#eceff3; color:#5b6575; border-radius:20px; padding:1px 9px; font-size:12px; font-weight:600; }
-  .who { color:#cbd5e1; font-size:13px; margin-inline-start:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .who b { color:#fff; }
-  .who button { background:rgba(255,255,255,.12); border:0; color:#fff; border-radius:8px; padding:5px 10px; font:inherit; font-size:13px; cursor:pointer; }
   .sitechk label { display:inline-flex; align-items:center; margin-inline-end:12px; color:var(--fg); font-size:14px; }
   .audit td { white-space:pre-line; font-size:13px; }
   fieldset[disabled] { opacity:.7; }
@@ -140,8 +132,8 @@
   @media (max-width:900px) { .rep { grid-template-columns:1fr; } }
   .repMenu .grp { font-size:12px; color:var(--mut); margin:12px 0 4px; } .repMenu .grp:first-child { margin-top:0; }
   .repMenu button { display:block; width:100%; text-align:right; background:none; border:1px solid transparent; border-radius:8px; padding:7px 10px; font:inherit; font-size:14px; cursor:pointer; color:var(--fg); }
-  .repMenu button:hover { background:#f1f4f9; } .repMenu button.on { background:#eef2fb; border-color:#c9d4ee; color:#0d1855; font-weight:700; }
-  .rpage { background:#fff; border:1px solid var(--line); border-radius:6px; padding:20px 24px; color:#111; }
+  .repMenu button:hover { background:var(--soft); } .repMenu button.on { background:var(--accSoft); border-color:transparent; color:var(--accInk); font-weight:700; }
+  .rpage { background:#fff; color-scheme:light; border:1px solid var(--line); border-radius:6px; padding:20px 24px; color:#111; }
   .rpage .ph { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0d1855; padding-bottom:10px; margin-bottom:14px; }
   .rpage h1 { margin:0; font-size:22px; color:#0d1855; } .rpage .sub { font-size:12px; color:#5b6575; margin-top:4px; }
   .rpage .ph img { height:40px; }
@@ -169,36 +161,142 @@
     body.printRep #rPage { position:absolute; inset:0; border:0; padding:0; }
     @page { size:A4; margin:10mm; }
   }
+
+  /* =====================================================================
+   * עיצוב חדש (29.11): תפריט צד, מסך כניסה, 5 ערכות צבע.
+   * כל ערכה מגדירה רק משתנים – המבנה זהה בכולן.
+   * ===================================================================== */
+  :root { --fg:#1c2430; --mut:#535e77; --navy:#1d1545; --inBg:#fff; --th:#f7f8fc; --soft:#f4f5fa; --link:#4b36b8;
+    --acc:#7c5cff; --accSoft:#efeaff; --accInk:#4b36b8; --bg:#f6f5fb; --line:#e6e4f0; --card:#fff;
+    --cardBd:transparent; --cardSh:0 4px 20px rgba(29,21,69,.06);
+    --sb:linear-gradient(180deg,#1d1545,#2a1d63); --sbInk:#c9c2ef; --sbSub:#cfc8f5; --sbLine:rgba(255,255,255,.12);
+    --sbOn:#7c5cff; --sbOnInk:#fff; --sbOnSh:0 6px 18px rgba(124,92,255,.45); --sbSubOn:rgba(124,92,255,.28); --sbSubOnInk:#fff; --sbHov:rgba(255,255,255,.07);
+    --lgArt:#1d1545; --lgEm:#a99bff; --lgC1:#2a2470; --lgC2:#7c5cff; --lgC3:#3b3191; }
+  body.t-petrol { --acc:#2f6f84; --accSoft:#dcecf1; --accInk:#1f4a59; --navy:#1f4a59; --bg:#e3eef2; --line:#d3e2e8; --link:#1f5f73;
+    --cardSh:none; --sb:#2c5a6a; --sbInk:#d6e6ec; --sbSub:#d5e8ee; --sbLine:rgba(255,255,255,.2);
+    --sbOn:rgba(255,255,255,.18); --sbOnSh:none; --sbSubOn:rgba(255,255,255,.12); --sbHov:rgba(255,255,255,.08);
+    --lgArt:#2c5a6a; --lgEm:#9fd6e3; --lgC1:#3d7487; --lgC2:#78b9c9; --lgC3:#244b58; --th:#eef5f7; }
+  body.t-pink { --acc:#6c5dd3; --accSoft:#efedfb; --accInk:#4b3fb0; --navy:#2b2560; --bg:#f4f3fb; --line:#ebe9f6; --link:#4b3fb0;
+    --cardSh:0 10px 30px rgba(43,37,96,.07); --sb:linear-gradient(180deg,#7b6ce0,#5f50c8); --sbInk:#ece9ff; --sbSub:#e2ddff; --sbLine:rgba(255,255,255,.25);
+    --sbOn:rgba(255,255,255,.22); --sbOnSh:inset 0 0 0 1px rgba(255,255,255,.25); --sbSubOn:rgba(255,255,255,.16); --sbHov:rgba(255,255,255,.12);
+    --lgArt:linear-gradient(135deg,#7b6ce0,#ec6a8f); --lgEm:#ffe0ea; --lgC1:#8f80ea; --lgC2:#f58fab; --lgC3:#5f50c8; }
+  body.t-light { --acc:#5b5bd6; --accSoft:#eef0ff; --accInk:#3d3db0; --navy:#23264a; --bg:#f7f8fb; --line:#e6e8f0; --link:#3d3db0;
+    --cardBd:var(--line); --cardSh:none; --sb:#fff; --sbInk:#4f5573; --sbSub:#4f5573; --sbLine:#e6e8f0;
+    --sbOn:#eef0ff; --sbOnInk:#4545c4; --sbOnSh:none; --sbSubOn:#eef0ff; --sbSubOnInk:#4545c4; --sbHov:#f3f4fa;
+    --lgArt:#23264a; --lgEm:#a9aaf5; --lgC1:#34386a; --lgC2:#5b5bd6; --lgC3:#2b2f5c; }
+  body.t-night { color-scheme:dark; --fg:#e7ecff; --mut:#aeb8d6; --navy:#fff; --inBg:#0f1730; --th:#18213f; --soft:#18213f; --link:#9db7ff;
+    --acc:#3b82f6; --accSoft:#1c2747; --accInk:#cfdcff; --bg:#0a0f1f; --line:rgba(255,255,255,.1); --card:#121a30;
+    --cardBd:rgba(255,255,255,.07); --cardSh:none; --sb:#0d1428; --sbInk:#b3bdd8; --sbSub:#bcc6e0; --sbLine:rgba(255,255,255,.1);
+    --sbOn:#2f6df6; --sbOnSh:0 0 18px rgba(59,130,246,.45); --sbSubOn:rgba(59,130,246,.22); --sbHov:rgba(255,255,255,.05);
+    --lgArt:#0d1428; --lgEm:#8fb2ff; --lgC1:#16264f; --lgC2:#2f6df6; --lgC3:#1d2b55;
+    --ok:#123526; --okT:#8be3b0; --warn:#3a2e10; --warnT:#f5d27a; --err:#3d1717; --errT:#ffb4b4; --sus:#2e1d45; }
+  body { background:var(--bg); color:var(--fg); }
+  .card, .kpi { border-color:var(--cardBd); box-shadow:var(--cardSh); border-radius:16px; }
+  h2 { color:var(--navy); }
+  .btn { border-radius:10px; }
+  :focus-visible { outline:3px solid #f5b400 !important; outline-offset:2px; }
+  body.t-night .fault { background:#2a2110; border-color:#6b5320; }
+  body.t-night .printTip { background:#132443; border-color:#2b4a7d; color:#cfe0ff; }
+  body.t-night .scope .on { background:#3a2e10; border-color:#8a6d1c; }
+  body.t-night .p-sus { color:#e2c7ff; }
+
+  /* --- מבנה: תפריט צד מימין + תוכן --- */
+  #app { display:grid; grid-template-columns:252px minmax(0,1fr); min-height:100vh; }
+  .side { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; background:var(--sb); color:var(--sbInk);
+    padding:18px 14px 14px; border-inline-start:1px solid var(--sbLine); }
+  .brand { text-align:center; padding-bottom:14px; }
+  .brand .lg { display:inline-block; background:#fff; border-radius:10px; padding:4px 10px; line-height:0; }
+  .brand .lg img { height:34px; }
+  .brand .nm { font-size:18px; font-weight:700; color:var(--sbOnInk); margin-top:10px; }
+  body.t-light .brand .nm { color:var(--navy); } body.t-light .brand .lg { box-shadow:0 0 0 1px var(--line); }
+  .snav { flex:1; overflow-y:auto; min-height:0; scrollbar-width:thin; padding:4px 2px; }
+  .snav button { display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; font:inherit; cursor:pointer; text-align:start; color:var(--sbInk); }
+  .snav .g { padding:11px 14px; border-radius:12px; font-size:15.5px; font-weight:500; margin-top:4px; }
+  .snav .g:hover { background:var(--sbHov); }
+  .snav .g.on { background:var(--sbOn); color:var(--sbOnInk); box-shadow:var(--sbOnSh); font-weight:600; }
+  .snav .subs { display:flex; flex-direction:column; gap:1px; margin:4px 0 8px; margin-inline-start:22px; padding-inline-start:12px; border-inline-start:1px solid var(--sbLine); }
+  .snav .subs:empty { display:none; }
+  .snav .subs button { padding:7px 10px; border-radius:8px; font-size:14.5px; color:var(--sbSub); }
+  .snav .subs button:hover { background:var(--sbHov); }
+  .snav .subs button.on { background:var(--sbSubOn); color:var(--sbSubOnInk); font-weight:700; }
+  svg.i { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .sfoot { border-top:1px solid var(--sbLine); padding-top:12px; text-align:center; position:relative; }
+  .sfoot .hi { font-size:13px; }
+  .sfoot .me { background:none; border:0; font:inherit; font-weight:600; color:var(--sbOnInk); cursor:pointer; padding:2px 6px; border-radius:6px; font-size:15px; }
+  body.t-light .sfoot .me { color:var(--navy); }
+  .sfoot .me:hover { text-decoration:underline; }
+  .sfoot .acts { display:flex; gap:8px; justify-content:center; margin-top:10px; }
+  .sfoot .acts button { border:1px solid var(--sbLine); background:transparent; color:inherit; border-radius:8px; padding:6px 12px; font:inherit; font-size:14px; cursor:pointer; }
+  .sfoot .acts button:hover { background:var(--sbHov); }
+  .palpop { display:none; position:absolute; bottom:calc(100% + 8px); right:0; left:0; background:#fff; color:#23264a; border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.28); padding:12px; z-index:30; text-align:start; }
+  .palpop.on { display:block; }
+  .palpop b { display:block; margin-bottom:8px; font-size:14px; }
+  .palpop button { display:flex; align-items:center; gap:10px; width:100%; border:0; background:none; padding:7px 8px; border-radius:10px; color:#23264a; font:inherit; font-size:14px; cursor:pointer; }
+  .palpop button:hover { background:#f3f4fa; } .palpop button.on { background:#eef0ff; font-weight:700; }
+  .palpop i { width:26px; height:26px; border-radius:50%; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+  .palpop small { display:block; color:#5d6383; font-size:12px; margin-top:6px; }
+  .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px); background:#1d1545; color:#fff; padding:12px 20px;
+    border-radius:12px; opacity:0; transition:.25s; z-index:70; pointer-events:none; }
+  .toast.on { opacity:1; transform:translateX(-50%); }
+  @media (prefers-reduced-motion:reduce) { .toast { transition:none; } }
+
+  /* --- מסך כניסה --- */
+  .login { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+  .login .art { background:var(--lgArt); position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center; padding:60px; color:#fff; }
+  .login .art h1 { position:relative; font-size:48px; line-height:1.05; margin:0 0 12px; }
+  .login .art h1 span { display:block; color:var(--lgEm); }
+  .login .art p { position:relative; color:#dcdcf5; max-width:26em; font-size:16px; }
+  .login .lc { position:absolute; border-radius:50%; }
+  .login .form { display:flex; align-items:center; justify-content:center; background:var(--card); }
+  .login .fbox { width:min(360px,90%); }
+  .login .fbox img { height:52px; display:block; margin-bottom:18px; }
+  .login h2 { font-size:26px; margin:0 0 6px; }
+  .login label { font-size:14px; margin:14px 0 4px; }
+  .login input { padding:12px 14px; font-size:16px; }
+  .login .btn { width:100%; margin-top:20px; padding:12px; font-size:16px; }
+  @media (max-width:800px) { .login { grid-template-columns:1fr; } .login .art { padding:36px 24px; } .login .art h1 { font-size:34px; } }
 </style>
 </head>
 <body>
 
-<div id="login" class="card">
-  <h2>כניסת מנהל</h2>
-  <input id="user" placeholder="שם משתמש" autocapitalize="off" autocomplete="username" dir="ltr" style="margin-bottom:10px">
-  <input id="pw" type="password" placeholder="סיסמה" autocomplete="current-password" style="margin-bottom:10px">
-  <button class="btn" id="btnLogin" style="width:100%">כניסה</button>
-  <p class="mut" id="loginMsg"></p>
+<div id="login" class="login">
+  <div class="art" aria-hidden="true">
+    <span class="lc" style="width:260px;height:260px;left:-80px;top:-80px;background:var(--lgC1)"></span>
+    <span class="lc" style="width:120px;height:120px;right:40px;bottom:60px;background:var(--lgC2);opacity:.9"></span>
+    <span class="lc" style="width:40px;height:40px;right:140px;top:90px;background:var(--lgC3)"></span>
+    <h1>כל סיור<span>במקום ובזמן</span></h1>
+    <p>מערכת הסיורים של SDS – סריקות, תקלות ודוחות במקום אחד.</p>
+  </div>
+  <div class="form"><form class="fbox" id="loginForm" onsubmit="return false">
+    <img data-logo alt="SDS">
+    <h2>כניסה למערכת</h2>
+    <label for="user">שם משתמש</label><input id="user" autocapitalize="off" autocomplete="username" dir="ltr">
+    <label for="pw">סיסמה</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="btnLogin" type="submit">כניסה</button>
+    <p class="mut" id="loginMsg" role="alert"></p>
+  </form></div>
 </div>
 
 <div id="app" class="hide">
-<header>
-  <h1 id="title">ניהול סיורים</h1>
-  <nav>
-    <button data-tab="dash" class="on">דשבורד</button>
-    <button data-tab="points">נקודות ותזמונים</button>
-    <button data-tab="qr">הדפסת ברקודים</button>
-    <button data-tab="faults">תקלות<span class="badge" id="faultBadge"></span></button>
-    <button data-tab="devices">מכשירים</button>
-    <button data-tab="emps">עובדים</button>
-    <button data-tab="reports">דוחות</button>
-    <button data-tab="export">ייצוא</button>
-    <button data-tab="sites" id="navSites" class="hide">אתרים</button>
-    <button data-tab="managers" id="navManagers" class="hide">מנהלים</button>
-    <button data-tab="audit">יומן שינויים</button>
-  </nav>
-  <div class="who"><span id="whoName"></span><button id="btnAccount">החשבון שלי</button><button id="btnLogout">יציאה</button></div>
-</header>
+<aside class="side">
+  <div class="brand"><span class="lg"><img data-logo alt="SDS"></span><div class="nm" id="title">ניהול סיורים</div></div>
+  <nav class="snav" id="snav" aria-label="תפריט ראשי"></nav>
+  <div class="sfoot">
+    <div class="hi">שלום,</div>
+    <button class="me" id="btnAccount" title="החשבון שלי"><span id="whoName"></span></button>
+    <div class="acts"><button id="palBtn" aria-expanded="false" aria-haspopup="menu">🎨 צבע</button><button id="btnLogout">יציאה</button></div>
+    <div class="palpop" id="palPop" role="menu"><b>ערכת צבע</b>
+      <button data-theme="purple" role="menuitemradio"><i style="background:linear-gradient(135deg,#1d1545 50%,#7c5cff 50%)"></i>סגול כהה</button>
+      <button data-theme="petrol" role="menuitemradio"><i style="background:linear-gradient(135deg,#2c5a6a 50%,#e3eef2 50%)"></i>פטרול</button>
+      <button data-theme="pink" role="menuitemradio"><i style="background:linear-gradient(135deg,#6c5dd3 50%,#f27a9b 50%)"></i>סגול-ורוד</button>
+      <button data-theme="light" role="menuitemradio"><i style="background:linear-gradient(135deg,#ffffff 50%,#5b5bd6 50%)"></i>בהיר</button>
+      <button data-theme="night" role="menuitemradio"><i style="background:linear-gradient(135deg,#0a0f1f 50%,#3b82f6 50%)"></i>מצב לילה</button>
+      <small>נשמר בחשבון שלך – יופיע בכל מחשב שתיכנס ממנו.</small></div>
+  </div>
+  <span class="hide" id="faultBadge"></span>
+</aside>
+<div class="mainw">
 <div class="scope" id="scope">
   <label for="scSite">אתר</label><select id="scSite"></select>
   <label for="scTeam">צוות</label><select id="scTeam"></select>
@@ -434,6 +532,8 @@
   </section>
 </main>
 </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div id="modal"><div class="box"><h3 id="mTitle"></h3><div id="mBody"></div>
   <input id="mInput" style="margin-top:10px">
@@ -584,7 +684,6 @@ function xtDownload(id) {
 
 /* ---------- סינון אתר/צוות למעלה (משותף ללשוניות) ---------- */
 // כל מנהל רואה בכניסה את האתרים שלו (מנהל-על: הכול). הבחירה נשמרת.
-const SCOPE_TABS = ['dash', 'points', 'qr', 'faults', 'devices', 'emps', 'reports', 'export'];
 let scope = { site: '', team: '' };
 function initScope() {
   const saved = LS.get('scope:' + me().user);
@@ -612,11 +711,13 @@ function inScope(site, team) {
 }
 $('scSite').onchange = $('scTeam').onchange = () => {
   scope = { site: $('scSite').value, team: $('scTeam').value }; LS.set('scope:' + me().user, scope); scopeLook();
-  const tab = (document.querySelector('nav button.on') || {}).dataset || {};
-  if (tab.tab === 'dash') renderToday(); if (tab.tab === 'points') renderPoints(); if (tab.tab === 'qr') renderQrList();
-  if (tab.tab === 'faults') renderFaults(); if (tab.tab === 'devices') renderDevices(); if (tab.tab === 'emps') { renderEmps(); renderAbs(); } if (tab.tab === 'reports' && repData) runReport();
+  const sc = SCREENS[curScreen] || {};
+  if (sc.secs.indexOf('dash') >= 0) renderToday(); if (sc.secs.indexOf('faults') >= 0) renderFaults();
+  if (sc.secs.indexOf('points') >= 0) renderPoints(); if (sc.secs.indexOf('qr') >= 0) renderQrList();
+  if (sc.secs.indexOf('devices') >= 0) renderDevices(); if (sc.secs.indexOf('emps') >= 0) { renderEmps(); renderAbs(); }
+  if (sc.secs.indexOf('reports') >= 0 && repData) runReport();
 };
-function showScope(tab) { $('scope').classList.toggle('hide', SCOPE_TABS.indexOf(tab) < 0); }
+function showScope(scr) { $('scope').classList.toggle('hide', !(SCREENS[scr] || {}).scope); }
 
 /* ---------- שינויים שלא נשמרו ---------- */
 const DIRTY = { point: false, mgr: false, colors: false };
@@ -667,34 +768,97 @@ async function start() {
 $('btnLogout').onclick = async () => { if (!await guardDirty()) return; Object.keys(DIRTY).forEach(k => DIRTY[k] = false); SS.del('adm'); token = null; location.reload(); };
 const me = () => (data && data.me) || {};
 
-/* ---------- טאבים ---------- */
-document.querySelectorAll('nav button').forEach(b => b.onclick = async () => {
-  if (!b.classList.contains('on') && !await guardDirty()) return;
+/* ---------- תפריט צד: 4 לשוניות ומסכים מתחת לכל אחת ---------- */
+const ICONS = {
+  home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.6c2 .6 3.2 2.4 3.5 5.4"/>',
+  chart: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'
+};
+const ic = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+// secs = אילו חלקים (section) מוצגים במסך; scope = האם להציג את שורת אתר/צוות; super = רק למנהל-על
+const SCREENS = {
+  home:     { g: 'home',    secs: ['dash', 'faults'], scope: true },
+  points:   { g: 'points',  secs: ['points'], scope: true, t: 'רשימה ותזמון' },
+  route:    { g: 'points',  secs: ['points'], scope: true, t: 'סדר מסלול' },
+  newpoint: { g: 'points',  secs: ['points'], scope: true, t: 'נקודה חדשה' },
+  qr:       { g: 'points',  secs: ['qr'], scope: true, t: 'הדפסת ברקודים' },
+  emps:     { g: 'org',     secs: ['emps'], scope: true, t: 'עובדים והיעדרויות' },
+  devices:  { g: 'org',     secs: ['devices'], scope: true, t: 'טלפונים' },
+  managers: { g: 'org',     secs: ['managers'], super: true, t: 'מנהלים' },
+  sites:    { g: 'org',     secs: ['sites'], super: true, t: 'אתרים' },
+  reports:  { g: 'reports', secs: ['export', 'reports'], scope: true },
+  audit:    { g: 'reports', secs: ['audit'], t: 'יומן שינויים' }      // זמני – בשלב 5 עובר להיסטוריה בכל דף
+};
+const GROUPS = [['home', 'בית', 'home', 'home'], ['points', 'נקודות', 'pin', 'points'], ['org', 'ארגון', 'users', 'emps'], ['reports', 'דוחות', 'chart', 'reports']];
+let curScreen = 'home';
+function renderNav() {
+  const sup = !!me().isSuper;
+  $('snav').innerHTML = GROUPS.map(g => {
+    const subs = Object.keys(SCREENS).filter(k => SCREENS[k].g === g[0] && SCREENS[k].t && (!SCREENS[k].super || sup));
+    const on = (SCREENS[curScreen] || {}).g === g[0];
+    return '<button class="g' + (on ? ' on' : '') + '" data-go="' + g[3] + '"' + (on ? ' aria-current="true"' : '') + '>' + ic(g[2]) + g[1] + '</button>' +
+      '<div class="subs">' + subs.map(k => '<button data-go="' + k + '" class="' + (k === curScreen ? 'on' : '') + '"' + (k === curScreen ? ' aria-current="page"' : '') + '>' + SCREENS[k].t + '</button>').join('') + '</div>';
+  }).join('');
+  $('snav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+}
+/** מעבר למסך. מסכים שהם פעולה (סדר מסלול, נקודה חדשה) פותחים את המסך ואז את הפעולה */
+async function go(scr) {
+  const sc = SCREENS[scr]; if (!sc) return;
+  if (sc.super && !me().isSuper) return;
+  const same = SCREENS[curScreen] && SCREENS[curScreen].secs.join() === sc.secs.join();
+  if (!same && !await guardDirty()) return;
   xtClose();
-  showScope(b.dataset.tab);
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
-  if (b.dataset.tab === 'dash') loadToday();
-  if (b.dataset.tab === 'qr') renderQrList();
-  if (b.dataset.tab === 'faults') loadFaults();
-  if (b.dataset.tab === 'devices') { if (data) renderDevices(); loadData().then(renderDevices); }
-  if (b.dataset.tab === 'emps') { if (data) renderEmps(); loadAbs(); loadData().then(renderEmps); }
-  if (b.dataset.tab === 'sites') { if (data) renderSites(); loadData().then(renderSites); }
-  if (b.dataset.tab === 'reports') initReports();
-  if (b.dataset.tab === 'managers') loadManagers();
-  if (b.dataset.tab === 'audit') loadAudit();
+  curScreen = scr; renderNav(); showScope(scr);
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', sc.secs.indexOf(t.id.slice(4)) >= 0));
+  if (!same) window.scrollTo(0, 0);
+  const has = (k) => sc.secs.indexOf(k) >= 0;
+  if (has('dash')) loadToday();
+  if (has('faults')) loadFaults();
+  if (has('qr')) renderQrList();
+  if (has('devices')) { if (data) renderDevices(); loadData().then(renderDevices); }
+  if (has('emps')) { if (data) renderEmps(); loadAbs(); loadData().then(renderEmps); }
+  if (has('sites')) { if (data) renderSites(); loadData().then(renderSites); }
+  if (has('reports')) initReports();
+  if (has('managers')) loadManagers();
+  if (has('audit')) loadAudit();
+  if (scr === 'route') openRoute();
+  if (scr === 'newpoint') {
+    if (editingId) $('btnNew').click();
+    $('pointCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('f_name').focus(), 300);
+  }
+}
+
+/* ---------- ערכת צבע (לכל מנהל, נשמרת בשרת) ---------- */
+const THEMES = ['purple', 'petrol', 'pink', 'light', 'night'];
+function applyTheme(t) {
+  if (THEMES.indexOf(t) < 0) t = 'purple';
+  THEMES.forEach(x => document.body.classList.toggle('t-' + x, x === t && x !== 'purple'));
+  document.querySelectorAll('#palPop [data-theme]').forEach(b => { b.classList.toggle('on', b.dataset.theme === t); b.setAttribute('aria-checked', b.dataset.theme === t); });
+  LS.set('theme:last', t);
+  return t;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+const palClose = () => { $('palPop').classList.remove('on'); $('palBtn').setAttribute('aria-expanded', false); };
+$('palBtn').onclick = (e) => { e.stopPropagation(); const o = $('palPop').classList.toggle('on'); $('palBtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', (e) => { if (!e.target.closest('#palPop')) palClose(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('palPop').classList.contains('on')) { palClose(); $('palBtn').focus(); } });
+document.querySelectorAll('#palPop [data-theme]').forEach(b => b.onclick = async (e) => {
+  e.stopPropagation(); const t = applyTheme(b.dataset.theme); palClose();
+  if (data && data.me) data.me.theme = t;
+  try { await api('admin.setTheme', { theme: t }); toast('ערכת הצבע נשמרה בחשבון שלך'); }
+  catch (err) { toast('הצבע הוחלף במחשב הזה, אבל לא נשמר בחשבון: ' + err.message); }
 });
+applyTheme(LS.get('theme:last'));
 
 /* ---------- נתונים ---------- */
 async function loadData() { applyData(await api('admin.data')); }
 function applyData(d) {
   data = d;
   NAME_COLS = data.nameCols || NAME_COLS;
-  $('title').textContent = 'ניהול סיורים · ' + (data.site || '');
-  $('whoName').innerHTML = 'שלום, <b>' + esc(me().name) + '</b> · ' + esc(me().role) +
-    (me().isSuper ? '' : ' · אתרים: ' + esc((me().sites || []).join(', ') || '—'));
-  $('navManagers').classList.toggle('hide', !me().isSuper);
-  $('navSites').classList.toggle('hide', !me().isSuper);
+  $('whoName').textContent = me().name || '';
+  if (me().theme) applyTheme(me().theme);
+  renderNav();
   $('colorsCard').classList.toggle('hide', !me().isSuper);
   fillSiteSelect('f_site', $('f_site').value);
   if (!$('nameFields').children.length) $('nameFields').innerHTML = Object.keys(NAME_COLS).map(k =>
@@ -703,7 +867,7 @@ function applyData(d) {
   $('teams').innerHTML = [...new Set(data.employees.map(e => e['צוות']).concat(data.points.map(p => p['צוות'])))]
     .filter(Boolean).map(t => '<option value="' + esc(t) + '">').join('');
 
-  if (!scopeReady) { initScope(); showScope('dash'); scopeReady = true; }
+  if (!scopeReady) { initScope(); showScope(curScreen); scopeReady = true; }
   renderPoints();
   if (!DIRTY.colors) renderColors();
   if (!editingId && !$('f_from').value) $('f_from').value = data.today || '';
@@ -1914,6 +2078,7 @@ $('btnExport').onclick = async () => {
   $('btnExport').disabled = false;
 };
 
+document.querySelectorAll('img[data-logo]').forEach(i => { i.src = LOGO; i.onerror = () => { i.replaceWith(Object.assign(document.createElement('b'), { textContent: 'SDS', style: 'color:#0d1855;font-size:22px' })); }; });
 if (token) start().catch(() => { SS.del('adm'); token = null; $('login').classList.remove('hide'); $('app').classList.add('hide'); });
 </script>
 </body>
